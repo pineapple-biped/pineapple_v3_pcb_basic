@@ -4,6 +4,8 @@ Basic (simplified) version of the Pineapple V3 robot PCBs. The leg IMU is simpli
 
 Exported Gerber files (ready for fabrication) are in the [`Gerbers/`](Gerbers) folder — one `_gbr.zip` per board.
 
+Jump to: [Soldering Tips](#soldering-tips)
+
 ## Boards
 
 | Board | Filename | Gerber | Quantity |
@@ -29,38 +31,37 @@ Exported Gerber files (ready for fabrication) are in the [`Gerbers/`](Gerbers) f
 
 **XT Series connector**
 
-| Footprint | Quantity | Note |
-|:---|:---:|:---|
-| AMASS_XT60-M_1x02_P7.20mm_Vertical | 2 | XT60 male, vertical |
-| AMASS_XT30UPB-F_1x02_P5.0mm_Vertical | 5 | XT30 female, vertical board mount |
-| AMASS_XT30UPB-M_1x02_P5.0mm_Vertical | 2 | XT30 male, vertical board mount |
-| XT30_22_M_vertical | 11 | XT30 2+2 (power+signal) male, vertical |
-| CONN-TH_4P-XT30PW-M | 4 | XT30 2+2 (power+signal) male, horizontal |
+| Image | Footprint | Quantity | Note | Link |
+|:---:|:---|:---:|:---|:---:|
+| <img src="IMG/XT60PB.jpg" width="120"> | AMASS_XT60-M_1x02_P7.20mm_Vertical | 2 | XT60 male, vertical | [Buy](https://a.co/d/05qLNcoT) |
+| <img src="IMG/XT30UPB.jpg" width="120"> | AMASS_XT30UPB-F_1x02_P5.0mm_Vertical | 5 | XT30 female, vertical board mount | [Buy](https://a.co/d/0cWJWlBO) |
+| <img src="IMG/XT30UPB.jpg" width="120"> | AMASS_XT30UPB-M_1x02_P5.0mm_Vertical | 2 | XT30 male, vertical board mount | [Buy](https://a.co/d/0cWJWlBO) |
+| <img src="IMG/XT30(2+2)PB.jpg" width="120"> | XT30_22_M_vertical | 11 | XT30 2+2 (power+signal) male, vertical | [Buy](https://a.co/d/0cWJWlBO) |
+| <img src="IMG/XT30(2+2)PW.jpg" width="120"> | CONN-TH_4P-XT30PW-M | 4 | XT30 2+2 (power+signal) male, horizontal | [Buy](https://a.co/d/0cWJWlBO) |
 
 **JST XH2.5 connector**
 
-| Footprint | Quantity | Note |
-|:---|:---:|:---|
-| JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | 4 | JST XH 2-pin, 2.5 mm pitch, vertical |
+| Image | Footprint | Quantity | Note | Link |
+|:---:|:---|:---:|:---|:---:|
+| <img src="IMG/B2B-XH-A(LF)(SN).jpg" width="120"> | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | 4 | JST XH 2-pin, 2.5 mm pitch, vertical | [Buy](https://www.digikey.com/en/mylists/list/J3JJPNNBFI) |
 
 **JST GH1.25 Header**
 
-| Footprint | Quantity | Note |
-|:---|:---:|:---|
-| JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical | 9 | JST GH 2-pin, 1.25 mm pitch, vertical SMD |
+| Image | Footprint | Quantity | Note | Link |
+|:---:|:---|:---:|:---|:---:|
+| <img src="IMG/BM02B-GHS-TBT(LF)(SN)_web(640x640).jpg" width="120"> | JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical | 9 | JST GH 2-pin, 1.25 mm pitch, vertical SMD | [Buy](https://www.digikey.com/en/mylists/list/J3JJPNNBFI) |
 
 **0603 SMD Resistor**
 
-| Footprint | Quantity | Note |
-|:---|:---:|:---|
-| R_0603_1608Metric | 3 | 0603 SMD resistor, 120 Ω, CAN bus termination |
+| Image | Footprint | Quantity | Note | Link |
+|:---:|:---|:---:|:---|:---:|
+| <img src="IMG/13_0603-(1608-metric)_web(640x640).webp" width="120"> | R_0603_1608Metric | 3 | 0603 SMD resistor, 120 Ω, CAN bus termination | [Buy](https://www.digikey.com/en/mylists/list/J3JJPNNBFI) |
 
 **Mounting hardware**
 
-| Footprint | Quantity | Note |
-|:---|:---:|:---|
-| MountingHole_2.7mm_M2.5 | 24 | 2.7 mm hole for M2.5 screw |
-| Plastic ring (nylon washer, M2.5) | 24 | Insulating plastic ring around each mounting hole |
+| Image | Footprint | Quantity | Note | Link |
+|:---:|:---|:---:|:---|:---:|
+| <img src="IMG/510PQ3-BDVL._SL1500_.jpg" width="120"> | Plastic ring (nylon washer, M2.5) | 24 | Insulating plastic ring around each mounting hole | [Buy](https://a.co/d/06EkAW7E) |
 
 ---
 
@@ -75,7 +76,6 @@ Exported Gerber files (ready for fabrication) are in the [`Gerbers/`](Gerbers) f
 | XT30_22_M_vertical | 3 | XT30 2+2 (power+signal) male, vertical |
 | JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical | 5 | JST GH 2-pin, 1.25 mm pitch, vertical SMD |
 | R_0603_1608Metric | 1 | 0603 SMD resistor, 120 Ω, CAN bus termination |
-| MountingHole_2.7mm_M2.5 | 4 | 2.7 mm hole for M2.5 screw |
 | Plastic ring (nylon washer, M2.5) | 4 | Insulating plastic ring around each mounting hole |
 
 #### pineapple_v3_base_A (×1)
@@ -85,7 +85,6 @@ Exported Gerber files (ready for fabrication) are in the [`Gerbers/`](Gerbers) f
 | AMASS_XT60-M_1x02_P7.20mm_Vertical | 1 | XT60 male, vertical |
 | AMASS_XT30UPB-F_1x02_P5.0mm_Vertical | 1 | XT30 female, vertical board mount |
 | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | 4 | JST XH 2-pin, 2.5 mm pitch, vertical |
-| MountingHole_2.7mm_M2.5 | 4 | 2.7 mm hole for M2.5 screw |
 | Plastic ring (nylon washer, M2.5) | 4 | Insulating plastic ring around each mounting hole |
 
 #### pineapple_v3_thigh (×2)
@@ -97,7 +96,6 @@ Exported Gerber files (ready for fabrication) are in the [`Gerbers/`](Gerbers) f
 | CONN-TH_4P-XT30PW-M | 2 | XT30 2+2 (power+signal) male, horizontal |
 | JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical | 2 | JST GH 2-pin, 1.25 mm pitch, vertical SMD |
 | R_0603_1608Metric | 1 | 0603 SMD resistor, 120 Ω, CAN bus termination |
-| MountingHole_2.7mm_M2.5 | 4 | 2.7 mm hole for M2.5 screw |
 | Plastic ring (nylon washer, M2.5) | 4 | Insulating plastic ring around each mounting hole |
 
 #### pineapple_v3_arm (×2)
@@ -105,5 +103,13 @@ Exported Gerber files (ready for fabrication) are in the [`Gerbers/`](Gerbers) f
 | Footprint | Quantity (per board) | Note |
 |:---|:---:|:---|
 | XT30_22_M_vertical | 4 | XT30 2+2 (power+signal) male, vertical |
-| MountingHole_2.7mm_M2.5 | 4 | 2.7 mm hole for M2.5 screw |
 | Plastic ring (nylon washer, M2.5) | 4 | Insulating plastic ring around each mounting hole |
+
+---
+
+## Soldering Tips
+
+1. **The POWER pins (24V, GND) lose heat fast, so heat them with the iron for longer than usual. Check carefully that the solder joint isn't loose or incomplete.**
+2. **Always use the plastic ring before putting in the screw. Without it, the screw can scratch the surface and cause a short circuit.**
+3. Solder the small parts first, then move to the bigger ones: resistor → GH → XH → horizontal XT30 → vertical XT30 → XT60.
+4. Before connecting the battery, use a multimeter to check that 24V and GND are not shorted.

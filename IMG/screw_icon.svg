@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- screw head -->
+  <circle cx="60" cy="30" r="26" fill="#b0b0b0" stroke="#555" stroke-width="3"/>
+  <circle cx="60" cy="30" r="26" fill="none" stroke="#888" stroke-width="1"/>
+  <!-- phillips slot -->
+  <rect x="56" y="10" width="8" height="40" fill="#555"/>
+  <rect x="40" y="26" width="40" height="8" fill="#555"/>
+  <!-- shaft -->
+  <rect x="52" y="54" width="16" height="46" fill="#999" stroke="#555" stroke-width="2"/>
+  <!-- threads -->
+  <line x1="52" y1="62" x2="68" y2="66" stroke="#555" stroke-width="2"/>
+  <line x1="52" y1="72" x2="68" y2="76" stroke="#555" stroke-width="2"/>
+  <line x1="52" y1="82" x2="68" y2="86" stroke="#555" stroke-width="2"/>
+  <line x1="52" y1="92" x2="68" y2="96" stroke="#555" stroke-width="2"/>
+  <!-- tip -->
+  <polygon points="52,100 68,100 60,112" fill="#999" stroke="#555" stroke-width="2"/>
+</svg>
