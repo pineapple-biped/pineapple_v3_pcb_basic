@@ -4,7 +4,7 @@ Basic (simplified) version of the Pineapple V3 robot PCBs. The leg IMU is simpli
 
 Exported Gerber files (ready for fabrication) are in the [`Gerbers/`](Gerbers) folder — one `_gbr.zip` per board.
 
-Jump to: [Full Wiring Diagram](#full-wiring-diagram) · [Soldering Tips](#soldering-tips)
+Jump to: [Wiring Diagram](https://pineapple-biped.github.io/pineapple_v3_pcb_basic/wiring_diagram.html) · [Soldering Tips](#soldering-tips)
 
 ## Boards
 
@@ -113,7 +113,3 @@ Jump to: [Full Wiring Diagram](#full-wiring-diagram) · [Soldering Tips](#solder
 2. **Always use the plastic ring before putting in the screw. Without it, the screw can scratch the surface and cause a short circuit.**
 3. Solder the small parts first, then move to the bigger ones: resistor → GH → XH → horizontal XT30 → vertical XT30 → XT60.
 4. Before connecting the battery, use a multimeter to check that 24V and GND are not shorted.
-
-## Full Wiring Diagram
-
-[**Open the wiring diagram**](wiring_diagram.html)
