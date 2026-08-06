@@ -7,11 +7,11 @@
 <style>
   :root{
     --bg:#eef0f3; --panel:#fff; --ink:#15181c; --muted:#5f6772; --line:#d6dae0;
-    --pwr:#e8352e; --canL:#1364c8; --canR:#1a9c41; --canA:#e08700;
+    --pwr:#e8352e; --pwrAlways:#005f5b; --pwr5:#7c3aed; --canL:#1364c8; --canR:#1a9c41; --canA:#e08700;
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#101315; --panel:#1b1f23; --ink:#e9ecef; --muted:#98a1ab; --line:#333a42;
-           --pwr:#ff5a52; --canL:#4dabf7; --canR:#51cf66; --canA:#ffc046; }
+           --pwr:#ff5a52; --pwrAlways:#159e92; --pwr5:#b197fc; --canL:#4dabf7; --canR:#51cf66; --canA:#ffc046; }
   }
   *{box-sizing:border-box}
   /* one scroller only: the page itself never scrolls, #stage does */
@@ -20,12 +20,19 @@
   body{display:flex;flex-direction:column;overflow:hidden}
   header{flex:0 0 auto;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);
     padding:9px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-  h1{flex:0 1 auto;min-width:0;max-width:100%;font-size:15px;margin:0;font-weight:700}
+  h1{flex:0 1 auto;min-width:0;max-width:100%;font-size:16px;margin:0;font-weight:700}
   .legend{display:flex;flex:1 1 560px;flex-wrap:wrap;gap:8px 13px;
     align-items:center;justify-content:flex-end;min-width:0}
-  .toolbar{display:flex;flex:0 1 auto;flex-wrap:wrap;gap:6px;
-    align-items:center;justify-content:flex-end;margin-left:auto}
-  .lg{display:flex;gap:6px;align-items:center;font-size:11.5px;white-space:nowrap}
+  .toolbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);z-index:30;display:flex;flex-wrap:nowrap;gap:6px;
+    align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 24px);
+    margin:0;padding:8px;overflow-x:auto;scrollbar-width:none;
+    background:color-mix(in srgb,var(--panel) 92%,transparent);
+    border:1px solid var(--line);border-radius:13px;
+    box-shadow:0 8px 28px #0004;backdrop-filter:blur(10px)}
+  .toolbar::-webkit-scrollbar{display:none}
+  .toolbar button,.toolbar .sep{flex:0 0 auto}
+  .lg{display:flex;gap:6px;align-items:center;font-size:12.5px;white-space:nowrap}
   .sw{width:26px;border-top:4px solid;border-radius:2px}
   button{display:inline-flex;align-items:center;justify-content:center;
     width:32px;height:30px;padding:0;border:1px solid var(--line);
@@ -33,7 +40,8 @@
   button:hover{border-color:var(--muted);background:color-mix(in srgb,var(--ink) 7%,var(--panel))}
   button svg{width:17px;height:17px;fill:none;stroke:currentColor;
     stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  #stage{flex:1 1 auto;min-height:0;width:100%;overflow:auto;cursor:grab}
+  #stage{flex:1 1 auto;min-height:0;width:100%;overflow:auto;cursor:grab;padding-bottom:68px;
+    display:flex;align-items:safe center;justify-content:safe center}
   #stage.drag{cursor:grabbing}
   #stage.box, #stage.box.drag{cursor:crosshair}
   #marq{position:fixed;display:none;pointer-events:none;z-index:20;
@@ -44,7 +52,7 @@
   .sep{width:1px;height:22px;background:var(--line)}
   @media (max-width:720px){
     .legend{flex-basis:100%;justify-content:flex-start}
-    .toolbar{flex-basis:100%;justify-content:flex-start;margin-left:0}
+    .toolbar{justify-content:flex-start}
   }
   /* editing: everything interactive is inert until Edit is on */
   #svg .hit,#svg .handle,#svg .endgrip,#svg .anchor{pointer-events:none}
@@ -59,23 +67,24 @@
   @page{ size:300mm 291mm; margin:6mm }   /* matches the 2220x2150 canvas */
   @media print{
     :root{--bg:#fff;--panel:#fff;--ink:#111;--muted:#555;--line:#bbb;
-          --pwr:#d92b24;--canL:#1364c8;--canR:#1a9c41;--canA:#c07500}
+          --pwr:#d92b24;--pwrAlways:#004f4c;--pwr5:#6f2fd0;--canL:#1364c8;--canR:#1a9c41;--canA:#c07500}
     html,body{height:auto;overflow:visible;background:#fff;display:block}
     header,#marq{display:none!important}
-    #stage{overflow:visible;height:auto;min-height:0}
+    #stage{display:block;overflow:visible;height:auto;min-height:0;padding-bottom:0}
     #svg{width:100%!important;height:auto!important}
     #svg .hit,#svg .handle,#svg .endgrip,#svg .anchor{display:none!important}
   }
   svg{display:block}
+  #svg{flex:0 0 auto}
   text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .cl{font-size:13px;font-weight:700}
-  .cr{font-size:10.5px;fill:var(--muted)}
-  .ml{font-size:15px;font-weight:700;fill:var(--ink)}
-  .mm{font-size:12px;font-weight:600;fill:#d99414}
-  .ms{font-size:11px;fill:var(--muted)}
-  .note{font-size:14px;fill:var(--muted)}
-  .tag{font-size:11.5px;font-weight:700}
-  .bt{font-size:13px;font-weight:700;fill:#fff}
+  .cl{font-size:14px;font-weight:700}
+  .cr{font-size:11.5px;fill:var(--muted)}
+  .ml{font-size:16px;font-weight:700;fill:var(--ink)}
+  .mm{font-size:13px;font-weight:600;fill:#d99414}
+  .ms{font-size:12px;fill:var(--muted)}
+  .note{font-size:15px;fill:var(--muted)}
+  .tag{font-size:12.5px;font-weight:700}
+  .bt{font-size:14px;font-weight:700;fill:#fff}
 </style>
 </head>
 <body>
@@ -83,6 +92,8 @@
   <h1>Pineapple V3 Basic — Full Wiring Diagram</h1>
   <div class="legend">
     <span class="lg"><span class="sw" style="border-color:var(--pwr)"></span>24 V power</span>
+    <span class="lg"><span class="sw" style="border-color:var(--pwrAlways)"></span>Always-on 24 V</span>
+    <span class="lg"><span class="sw" style="border-color:var(--pwr5)"></span>5 V power</span>
     <span class="lg"><span class="sw" style="border-color:var(--canL)"></span>CAN_leg_left</span>
     <span class="lg"><span class="sw" style="border-color:var(--canR)"></span>CAN_leg_right</span>
     <span class="lg"><span class="sw" style="border-color:var(--canA)"></span>CAN_arm</span>
@@ -140,14 +151,14 @@ const BOARDS = {
   baseA: {
     ox:240, oy:480, x0:69.5, y0:25.5, wmm:34.5, hmm:27.5,
     img:'IMG/pineapple_v3_base_A.png', bb:[320,39,1917,1528,2557,1606],
-    title:'base_A', canKey:'canA',
+    title:'base_A', canKey:'canA', noFrame:1,
     conn:[
-      {id:'p1',  ref:'J5', lbl:'24VDC',  n:'pwr', x:79.866,y:31.516,w:6.75,h:8.40, side:'up'},
-      {id:'p2',  ref:'J3', lbl:'24VDC',  n:'pwr', x:86.795,y:31.520,w:6.75,h:8.40, side:'up'},
-      {id:'p3',  ref:'J4', lbl:'24VDC',  n:'pwr', x:93.709,y:31.560,w:6.75,h:8.40, side:'up'},
-      {id:'p4',  ref:'J6', lbl:'24VDC (spare)', n:'pwr', x:94.996,y:40.303,w:6.75,h:8.40, side:'right'},
-      {id:'orin',ref:'J2', lbl:'orin',   n:'pwr', x:78.994,y:41.743,w:6.20,h:11.20,side:'left'},
-      {id:'batt',ref:'J1', lbl:'batt-in',n:'pwr', x:86.868,y:44.367,w:9.20,h:16.50,side:'down'},
+      {id:'p1',  ref:'J5', lbl:'24VDC',  n:'pwrAlways', x:79.866,y:31.516,w:6.75,h:8.40, side:'up'},
+      {id:'p2',  ref:'J3', lbl:'24VDC',  n:'pwrAlways', x:86.795,y:31.520,w:6.75,h:8.40, side:'up'},
+      {id:'p3',  ref:'J4', lbl:'24VDC',  n:'pwrAlways', x:93.709,y:31.560,w:6.75,h:8.40, side:'up'},
+      {id:'p4',  ref:'J6', n:'pwrAlways', x:94.996,y:40.303,w:6.75,h:8.40, side:'right'},
+      {id:'orin',ref:'J2', lbl:'orin',   n:'pwrAlways', x:78.994,y:41.743,w:6.20,h:11.20,side:'left'},
+      {id:'batt',ref:'J1', lbl:'batt-in',n:'pwrAlways', x:86.868,y:44.367,w:9.20,h:16.50,side:'down'},
     ]
   },
   thighL: {
@@ -209,14 +220,16 @@ const MOTORS = [
   {id:'mA6',   cx:2000,cy:620, r:60,name:'Arm motor 6', model:'DM-J4310-2EC', c:'XT30(2+2)'},
 ];
 const BOXES = [
-  {id:'batt', x:60,  y:60,  w:170,h:84, t:'Battery 24 V', s:'XT60 female lead', a:'pwr'},
-  {id:'sw',   x:280, y:72,  w:96, h:60, t:'Power',        s:'switch', round:1, a:'pwr'},
-  {id:'ysp',  x:432, y:76,  w:108,h:52, t:'Y-split',      s:'XT60', round:1, a:'pwr'},
+  {id:'batt', x:60,  y:60,  w:170,h:84, t:'Battery 24 V', s:'XT60 female lead', a:'pwrAlways'},
+  {id:'sw',   x:280, y:72,  w:96, h:60, t:'Power',        s:'switch', round:1, a:'pwrAlways'},
+  {id:'ysp',  x:432, y:76,  w:108,h:52, t:'Y-split',      s:'XT60', round:1, a:'pwrAlways'},
   {id:'mpsw', x:700, y:32,  w:140,h:140,t:'Motor Power',  s:'switch', emergency:1, a:'pwr'},
-  {id:'fan1', x:40,  y:250, w:150,h:62, t:'Fan 1',        s:'24 V · XH2.5', a:'pwr'},
-  {id:'fan2', x:40,  y:330, w:150,h:62, t:'Fan 2',        s:'24 V · XH2.5', a:'pwr'},
-  {id:'rpi',  x:40,  y:410, w:150,h:62, t:'Raspberry Pi', s:'24 V · XH2.5', a:'pwr'},
-  {id:'orin', x:40,  y:600, w:180,h:74, t:'Jetson Orin',  s:'24 V · XT30', a:'pwr'},
+  {id:'fan1', x:40,  y:250, w:150,h:62, t:'Fan 1',        s:'24 V · XH2.5', a:'pwrAlways'},
+  {id:'fan2', x:40,  y:330, w:150,h:62, t:'Fan 2',        s:'24 V · XH2.5', a:'pwrAlways'},
+  {id:'rpi5v',x:205, y:410, w:110,h:62, t:'24 V → 5 V',   s:'DC-DC converter', a:'pwr5'},
+  {id:'rpi',  x:40,  y:410, w:150,h:62, t:'Raspberry Pi', s:'5 V input', a:'pwr5'},
+  {id:'led',  x:40,  y:580, w:150,h:62, t:'LED',          s:'5 V', round:1, a:'pwr5'},
+  {id:'orin', x:40,  y:600, w:180,h:74, t:'Jetson Orin',  s:'24 V · XT30', a:'pwrAlways'},
   {id:'can1', x:820, y:1180,w:150,h:62, t:'USB-CAN 1',    s:'left leg',  a:'canL'},
   {id:'can2', x:990, y:1180,w:150,h:62, t:'USB-CAN 2',    s:'arm',       a:'canA'},
   {id:'can3', x:1160,y:1180,w:150,h:62, t:'USB-CAN 3',    s:'right leg', a:'canR'},
@@ -228,16 +241,18 @@ const C=(r,s)=>({c:r,s}), M=(r,s)=>({m:r,s}), B=(r,s)=>({b:r,s}), P=p=>({p});
 const W = [
   // battery → switch → XT60 Y-split; one branch runs the motor bus through the
   // emergency Motor Power switch, the other feeds base_A directly
-  {k:'pwr', from:B('batt','right'),  to:B('sw','left')},
-  {k:'pwr', from:B('sw','right'),    to:B('ysp','left')},
-  {k:'pwr', from:B('ysp','right'), to:B('mpsw','left'), lbl:'XT60'},
+  {k:'pwrAlways', from:B('batt','right'), to:B('sw','left')},
+  {k:'pwrAlways', from:B('sw','right'),  to:B('ysp','left')},
+  {k:'pwrAlways', from:B('ysp','right'), to:B('mpsw','left'), lbl:'XT60'},
   {k:'pwr', from:B('mpsw','right'),to:C('base.mpwr','up'), wp:[[992.16,102]], lbl:'XT60'},
-  {k:'pwr', from:B('ysp','down'), to:C('baseA.batt','down'), wp:[[486,760],[378.9,760]], lbl:'XT60'},
-  // base_A distribution: 2 fans + Raspberry Pi, fourth 24VDC left spare
-  {k:'pwr', from:C('baseA.orin','left'),to:B('orin','right')},
-  {k:'pwr', from:C('baseA.p1','up'),    to:B('rpi','right'),  wp:[[322.9,441]]},
-  {k:'pwr', from:C('baseA.p2','up'),    to:B('fan2','right'), wp:[[378.4,361]]},
-  {k:'pwr', from:C('baseA.p3','up'),    to:B('fan1','right'), wp:[[433.7,281]]},
+  {k:'pwrAlways', from:B('ysp','down'), to:C('baseA.batt','down'), wp:[[486,760],[378.9,760]], lbl:'XT60'},
+  // base_A distribution: 2 fans + Raspberry Pi through a 24 V to 5 V converter
+  {k:'pwrAlways', from:C('baseA.orin','left'),to:B('orin','right')},
+  {k:'pwrAlways', from:C('baseA.p1','up'), to:B('rpi5v','right'), wp:[[322.9,441]], lbl:'24 V'},
+  {k:'pwr5', from:B('rpi5v','left'),  to:B('rpi','right')},
+  {k:'pwr5', from:B('rpi5v','left'),  to:B('led','right')},
+  {k:'pwrAlways', from:C('baseA.p2','up'), to:B('fan2','right'), wp:[[378.4,361]]},
+  {k:'pwrAlways', from:C('baseA.p3','up'), to:B('fan1','right'), wp:[[433.7,281]]},
   // hips  (XT30 2+2 — these sit on the LEG buses)
   {k:'comboL', from:C('base.L_hip','up'), to:M('mLhip','down'), wp:[[928.2,750],[690,750]], lbl:'XT30(2+2)'},
   {k:'comboR', from:C('base.R_hip','up'), to:M('mRhip','up'),   wp:[[1109,750],[1620,750]], lbl:'XT30(2+2)'},
@@ -272,8 +287,8 @@ const W = [
 
 /* =============================== 4. Render ================================ */
 const NS='http://www.w3.org/2000/svg', svg=document.getElementById('svg');
-const VW=2220, VH=2150;
-svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+let VX=0, VY=0, VW=2220, VH=2150;
+svg.setAttribute('viewBox',`${VX} ${VY} ${VW} ${VH}`);
 const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);
   for(const k in a)e.setAttribute(k,a[k]); if(p)p.appendChild(e); return e;};
 const txt=(s,x,y,cls,ex={},p)=>{const t=el('text',Object.assign({x,y,class:cls},ex),p);
@@ -282,10 +297,12 @@ const txt=(s,x,y,cls,ex={},p)=>{const t=el('text',Object.assign({x,y,class:cls},
 const defs=el('defs',{},svg);
 const gBody=el('g',{},svg), gWire=el('g',{},svg), gBreak=el('g',{},svg),
       gOver=el('g',{},svg), gConn=el('g',{},svg), gTop=el('g',{},svg),
-      gWireLbl=el('g',{},svg), gHit=el('g',{},svg), gHandle=el('g',{},svg);
-const COL={pwr:'var(--pwr)',canL:'var(--canL)',canR:'var(--canR)',canA:'var(--canA)',
+      gWireLbl=el('g',{},svg), gBoardTitle=el('g',{},svg),
+      gHit=el('g',{},svg), gHandle=el('g',{},svg);
+const COL={pwr:'var(--pwr)',pwrAlways:'var(--pwrAlways)',pwr5:'var(--pwr5)',canL:'var(--canL)',canR:'var(--canR)',canA:'var(--canA)',
            ctl:'var(--muted)'};
 const RPAD=7;                       // padding around a footprint's ring
+const BOARD_R=22;                   // shared crop/frame radius for board artwork
 function net(n,b){
   if(n==='can')   n=b.canKey;
   if(n==='combo') n='combo'+b.canKey.slice(3);
@@ -326,24 +343,26 @@ function allAnchors(){
 
 /* ---- components: each in its own <g> so it can be dragged as a unit ---- */
 function drawBoards(){
-  gBody.textContent='';
+  gBody.textContent=''; gBoardTitle.textContent='';
   Object.keys(BOARDS).forEach(key=>{
     const b=BOARDS[key], w=mm(b.wmm), h=mm(b.hmm);
     const [bx,by,bw,bh,iw,ih]=b.bb, sx=w/bw, sy=h/bh, cid='clip_'+key;
     if(!defs.querySelector('#'+cid))
-      el('rect',{x:0,y:0,width:w,height:h,rx:10},el('clipPath',{id:cid},defs));
+      el('rect',{x:0,y:0,width:w,height:h,rx:BOARD_R},el('clipPath',{id:cid},defs));
     const g=el('g',{transform:`translate(${b.ox},${b.oy})`,class:'comp',
                     'data-kind':'board','data-id':key},gBody);
-    el('rect',{x:-3,y:-3,width:w+6,height:h+6,rx:13,fill:'none',
-               stroke:'#0005','stroke-width':6},g);
+    if(!b.noFrame) el('rect',{x:-3,y:-3,width:w+6,height:h+6,rx:BOARD_R+3,fill:'none',
+                              stroke:'#0005','stroke-width':6},g);
     el('image',{href:b.img,'xlink:href':b.img,x:-bx*sx,y:-by*sy,
                 width:iw*sx,height:ih*sy,'clip-path':`url(#${cid})`,
                 preserveAspectRatio:'none'},g);
-    el('rect',{x:0,y:0,width:w,height:h,rx:10,fill:'none',
-               stroke:'#0e2418','stroke-width':2},g);
+    if(!b.noFrame) el('rect',{x:0,y:0,width:w,height:h,rx:BOARD_R,fill:'none',
+                              stroke:'#0e2418','stroke-width':2},g);
     const tw=b.title.length*7.6+18;
-    el('rect',{x:7,y:7,width:tw,height:22,rx:6,fill:'#000000aa'},g);
-    txt(b.title,16,22,'bt',{},g);
+    const tg=el('g',{transform:`translate(${b.ox},${b.oy})`,
+                     'data-board-title':key,'pointer-events':'none'},gBoardTitle);
+    el('rect',{x:7,y:7,width:tw,height:22,rx:6,fill:'#000000aa'},tg);
+    txt(b.title,16,22,'bt',{},tg);
     // connector rings live with the board so they travel with it
     b.conn.forEach(c=>{
       const lx=mm(c.x-b.x0), ly=mm(c.y-b.y0), {c:col}=net(c.n,b);
@@ -368,13 +387,13 @@ function drawBoards(){
       const cx=b.w/2,cy=b.h/2,r=b.w/2;
       el('circle',{cx,cy,r,fill:'#f4c430',stroke:'#8a6400','stroke-width':3},g);
       el('circle',{cx,cy,r:r*.78,fill:'#d92b24',stroke:'#7c1814','stroke-width':3},g);
-      txt('Motor Power',cx,cy-7,'bt',{'text-anchor':'middle','font-size':13},g);
-      txt('switch',cx,cy+11,'bt',{'text-anchor':'middle','font-size':13},g);
-      txt('EMERGENCY STOP',cx,cy+30,'bt',{'text-anchor':'middle','font-size':8},g);
+      txt('Motor Power',cx,cy-7,'bt',{'text-anchor':'middle','font-size':14},g);
+      txt('switch',cx,cy+11,'bt',{'text-anchor':'middle','font-size':14},g);
+      txt('EMERGENCY STOP',cx,cy+30,'bt',{'text-anchor':'middle','font-size':9},g);
     }else{
       el('rect',{x:0,y:0,width:b.w,height:b.h,rx:b.round?b.h/2:10,
                  fill:'var(--panel)',stroke:COL[b.a],'stroke-width':2.5},g);
-      txt(b.t,b.w/2,b.h/2-2,'ml',{'text-anchor':'middle','font-size':14},g);
+      txt(b.t,b.w/2,b.h/2-2,'ml',{'text-anchor':'middle','font-size':15},g);
       txt(b.s,b.w/2,b.h/2+17,'ms',{'text-anchor':'middle'},g);
     }
   });
@@ -458,7 +477,7 @@ function strokeWire(w,d,g){
     el('path',Object.assign({},base,{stroke:COL.pwr,'stroke-width':8}),g);
     el('path',Object.assign({},base,{stroke:COL['can'+w.k.slice(5)],'stroke-width':3,
        'stroke-dasharray':'10 8'}),g);
-  }else el('path',Object.assign({},base,{stroke:COL[w.k],'stroke-width':w.k==='pwr'?6.5:3.6}),g);
+  }else el('path',Object.assign({},base,{stroke:COL[w.k],'stroke-width':w.k.startsWith('pwr')?6.5:3.6}),g);
 }
 function segX(p,q,r,s){                    // axis-aligned intersection only
   const hv=(A,B,C,D)=>{                    // A-B horizontal, C-D vertical
@@ -565,7 +584,14 @@ function renderLabels(){
                 left:[-11,-52,-96,-142,-190], right:[11,52,96,142,190]}[side];
     const g=el('g',{},gTop);
     txt(c.lbl,0,0,'cl',Object.assign({'text-anchor':an,fill:col},HALO),g);
-    place(g,ax,ay,()=>grid(away,perp,vertSide));
+    place(g,ax,ay,()=>{
+      const normal=grid(away,perp,vertSide);
+      if(used) return normal;
+      // An unused connector has no cable to follow, so keep its label beside
+      // the board edge and try perpendicular offsets before moving outward.
+      const near=perp.map(p=>vertSide?[p,away[0]]:[away[0],p]);
+      return near.concat(normal);
+    });
   });});
   // motor captions — free to sit anywhere around the motor body
   MOTORS.forEach(m=>{
@@ -645,6 +671,16 @@ if(SAVED_LAYOUT.wp.length===35&&SAVED_LAYOUT.boxes.length===12){
   SAVED_LAYOUT.boxes.splice(3,2,[700,32]);
 }
 SAVED_LAYOUT={"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[],[[322.9,441]],[[378.4,361]],[[433.7,281]],[[928.2,750],[690,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1280],[690,1250]],[[742,1788],[430,1788]],[[560,1590],[560,1990],[832,1990]],[[1000,1592],[1000,1960]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1230,1788]],[[1345,1590],[1345,1990],[1632,1990]],[[1800,1592],[1800,1960]],[[920,1150]],[],[[1130,1140]]],"ends":[[{"b":"batt","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"mpsw","s":"left"}],[{"b":"mpsw","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"ysp","s":"down"},{"c":"baseA.batt","s":"down"}],[{"c":"baseA.orin","s":"left"},{"b":"orin","s":"right"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"up"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"up"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"motors":[[690,560],[1610,880],[530,1250],[430,1900],[910,1990],[1960,1200],[1230,1900],[1720,1990],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"boxes":[[60,60],[280,72],[432,76],[700,32],[40,250],[40,330],[40,410],[40,600],[810,1250],[970,1170],[1100,1260]]};/*CURRENT_DEFAULT_V2*/
+// Insert the Raspberry Pi buck converter into layouts saved before it existed.
+if(SAVED_LAYOUT.wp.length===34&&SAVED_LAYOUT.boxes.length===11){
+  SAVED_LAYOUT.wp.splice(6,1,[[322.9,441]],[]);
+  SAVED_LAYOUT.ends.splice(6,1,
+    [{c:'baseA.p1',s:'up'},{b:'rpi5v',s:'right'}],
+    [{b:'rpi5v',s:'left'},{b:'rpi',s:'right'}]);
+  SAVED_LAYOUT.boxes.splice(6,0,[205,410]);
+}
+SAVED_LAYOUT={"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"boxes":[[-30,60],[230,72],[422,76],[700,32],[-30,250],[-30,330],[155,410],[-30,410],[-30,580],[-30,490],[820,1260],[970,1170],[1100,1260]],"ends":[[{"b":"batt","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"mpsw","s":"left"}],[{"b":"mpsw","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"ysp","s":"down"},{"c":"baseA.batt","s":"down"}],[{"c":"baseA.orin","s":"left"},{"b":"orin","s":"right"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"up"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"up"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"motors":[[690,560],[1610,880],[530,1250],[430,1900],[910,1990],[1960,1200],[1230,1900],[1720,1990],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[690,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1280],[690,1250]],[[742,1788],[430,1788]],[[560,1590],[560,1990],[832,1990]],[[1000,1592],[1000,1960]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1230,1788]],[[1360,1590],[1360,1990],[1632,1990]],[[1800,1592],[1800,1960]],[[920,1150]],[],[[1130,1140]]]};/*CURRENT_DEFAULT_V3*/
+SAVED_LAYOUT={"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"boxes":[[-30,60],[230,72],[422,76],[700,32],[-30,250],[-30,330],[155,410],[-30,410],[-30,490],[-30,570],[820,1260],[970,1170],[1100,1260]],"ends":[[{"b":"batt","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"mpsw","s":"left"}],[{"b":"mpsw","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"ysp","s":"down"},{"c":"baseA.batt","s":"down"}],[{"c":"baseA.orin","s":"left"},{"b":"orin","s":"right"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"down"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"up"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"up"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"motors":[[690,560],[1610,880],[530,1250],[430,1900],[910,1990],[1960,1200],[1230,1900],[1720,1990],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[690,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1280],[690,1250]],[[742,1788],[430,1788]],[[560,1590],[560,1990],[832,1990]],[[1000,1592],[1000,1960]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1230,1788]],[[1360,1590],[1360,1990],[1632,1990]],[[1800,1592],[1800,1960]],[[920,1150]],[],[[1130,1140]]]};/*CURRENT_DEFAULT_V4*/
 const snapshot=()=>({
   wp:W.map(w=>w.wp||[]), ends:W.map(w=>[w.from,w.to]),
   boards:Object.keys(BOARDS).map(k=>[BOARDS[k].ox,BOARDS[k].oy]),
@@ -672,7 +708,38 @@ function loadState(){
 const saveState=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(snapshot())); }catch(e){} };
 
 // full redraw after a component moves
-function renderAll(){ drawBoards(); renderWires(); renderLabels(); }
+let boundsReady=false;
+const BOUND_GROUPS=[gBody,gWire,gBreak,gOver,gConn,gTop,gWireLbl,gBoardTitle];
+function fitCanvasBounds(){
+  const scale=+(svg.dataset.zoom||1), scroller=document.getElementById('stage');
+  const keep=boundsReady&&scroller.clientWidth>0;
+  const sr=scroller.getBoundingClientRect(), vr=svg.getBoundingClientRect();
+  const center=keep?[VX+(sr.left+scroller.clientWidth/2-vr.left)/scale,
+                     VY+(sr.top+scroller.clientHeight/2-vr.top)/scale]:null;
+  let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+  BOUND_GROUPS.forEach(g=>{
+    if(!g.childNodes.length) return;
+    let b; try{b=g.getBBox();}catch(e){return;}
+    if(!Number.isFinite(b.x)||(!b.width&&!b.height)) return;
+    x1=Math.min(x1,b.x); y1=Math.min(y1,b.y);
+    x2=Math.max(x2,b.x+b.width); y2=Math.max(y2,b.y+b.height);
+  });
+  if(!Number.isFinite(x1)) return;
+  const pad=44;
+  VX=Math.floor(x1-pad); VY=Math.floor(y1-pad);
+  VW=Math.max(1,Math.ceil(x2-x1+pad*2));
+  VH=Math.max(1,Math.ceil(y2-y1+pad*2));
+  svg.setAttribute('viewBox',`${VX} ${VY} ${VW} ${VH}`);
+  svg.setAttribute('width',VW*scale); svg.setAttribute('height',VH*scale);
+  if(center){
+    scroller.scrollLeft=(center[0]-VX)*scale-scroller.clientWidth/2;
+    scroller.scrollTop =(center[1]-VY)*scale-scroller.clientHeight/2;
+  }
+  boundsReady=true;
+}
+
+// full redraw after a component moves; the canvas follows the rendered layout.
+function renderAll(){ drawBoards(); renderWires(); renderLabels(); fitCanvasBounds(); }
 
 function drawHandles(){
   gHandle.textContent='';
@@ -725,7 +792,7 @@ svg.addEventListener('pointerdown',e=>{
   if(t.classList.contains('handle')){
     const i=+t.dataset.w, j=+t.dataset.j;
     if(e.altKey||e.button===2){                       // alt-click removes a bend
-      W[i].wp.splice(j,1); renderWires(); placeWireLabels(); saveState();
+      W[i].wp.splice(j,1); renderWires(); placeWireLabels(); fitCanvasBounds(); saveState();
     }else hDrag={i,j};
   }else if(t.classList.contains('endgrip')){
     eDrag={i:+t.dataset.w, end:t.dataset.end};
@@ -769,6 +836,10 @@ addEventListener('pointermove',e=>{
     // move just this group + redraw wires; labels catch up on release
     const g=gBody.querySelector('.comp[data-id="'+cDrag.id+'"]');
     if(g) g.setAttribute('transform','translate('+nx+','+ny+')');
+    if(cDrag.kind==='board'){
+      const tg=gBoardTitle.querySelector('[data-board-title="'+cDrag.id+'"]');
+      if(tg) tg.setAttribute('transform','translate('+nx+','+ny+')');
+    }
     renderWires();
   }
 });
@@ -783,10 +854,10 @@ addEventListener('pointerup',e=>{
   if(eDrag){
     const [vx,vy]=toVB(e), best=nearestAnchor(vx,vy);
     if(best) W[eDrag.i][eDrag.end]=best.e;
-    eDrag=null; renderWires(); renderLabels(); saveState(); return;
+    eDrag=null; renderWires(); renderLabels(); fitCanvasBounds(); saveState(); return;
   }
-  if(cDrag){ cDrag=null; renderLabels(); saveState(); return; }
-  if(hDrag){ hDrag=null; placeWireLabels(); saveState(); }
+  if(cDrag){ cDrag=null; renderLabels(); fitCanvasBounds(); saveState(); return; }
+  if(hDrag){ hDrag=null; placeWireLabels(); fitCanvasBounds(); saveState(); }
 });
 svg.addEventListener('contextmenu',e=>{ if(editMode&&e.target.classList.contains('handle')) e.preventDefault(); });
 
@@ -818,15 +889,18 @@ renderAll();
 const stage=document.getElementById('stage'), marq=document.getElementById('marq');
 const ZMIN=.1, ZMAX=12;
 let z=1;
-const apply=()=>{svg.setAttribute('width',VW*z);svg.setAttribute('height',VH*z);};
+const apply=()=>{svg.dataset.zoom=z;svg.setAttribute('width',VW*z);svg.setAttribute('height',VH*z);};
 // keep the given viewBox point under the same spot on screen while zooming
 function zoomTo(nz,cx,cy){
   nz=Math.max(ZMIN,Math.min(ZMAX,nz));
-  if(cx===undefined){ cx=(stage.scrollLeft+stage.clientWidth/2)/z;
-                      cy=(stage.scrollTop+stage.clientHeight/2)/z; }
+  if(cx===undefined){
+    const sr=stage.getBoundingClientRect(), vr=svg.getBoundingClientRect();
+    cx=VX+(sr.left+stage.clientWidth/2-vr.left)/z;
+    cy=VY+(sr.top+stage.clientHeight/2-vr.top)/z;
+  }
   z=nz; apply();
-  stage.scrollLeft=cx*z-stage.clientWidth/2;
-  stage.scrollTop =cy*z-stage.clientHeight/2;
+  stage.scrollLeft=(cx-VX)*z-stage.clientWidth/2;
+  stage.scrollTop =(cy-VY)*z-stage.clientHeight/2;
 }
 zin.onclick =()=>zoomTo(z*1.3);
 zout.onclick=()=>zoomTo(z/1.3);
@@ -843,7 +917,7 @@ setMode();
 
 // viewBox coords of a client point
 const toVB=e=>{const r=svg.getBoundingClientRect();
-               return [(e.clientX-r.left)/z,(e.clientY-r.top)/z];};
+               return [VX+(e.clientX-r.left)/z,VY+(e.clientY-r.top)/z];};
 
 let drag=null, sel=null;
 stage.addEventListener('pointerdown',e=>{
@@ -881,13 +955,13 @@ addEventListener('pointerup',e=>{
 });
 // ctrl/⌘ + wheel zooms about the cursor
 stage.addEventListener('wheel',e=>{
-  if(!e.ctrlKey&&!e.metaKey) return;
   e.preventDefault();
-  const [vx,vy]=toVB(e), nz=Math.max(ZMIN,Math.min(ZMAX,z*(e.deltaY<0?1.15:1/1.15)));
-  const r=svg.getBoundingClientRect();
+  const [vx,vy]=toVB(e);
+  const speed=e.deltaMode===1?.035:e.deltaMode===2?.35:.0015;
+  const nz=clamp(z*Math.exp(-e.deltaY*speed));
   z=nz; apply();
-  stage.scrollLeft=vx*z-(e.clientX-stage.getBoundingClientRect().left);
-  stage.scrollTop =vy*z-(e.clientY-stage.getBoundingClientRect().top);
+  stage.scrollLeft=(vx-VX)*z-(e.clientX-stage.getBoundingClientRect().left);
+  stage.scrollTop =(vy-VY)*z-(e.clientY-stage.getBoundingClientRect().top);
 },{passive:false});
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&sel){marq.style.display='none';sel=null;} });
 
