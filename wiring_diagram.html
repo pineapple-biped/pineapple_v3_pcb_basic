@@ -7,11 +7,11 @@
 <style>
   :root{
     --bg:#eef0f3; --panel:#fff; --ink:#15181c; --muted:#5f6772; --line:#d6dae0;
-    --pwr:#e8352e; --pwrAlways:#005f5b; --pwr5:#7c3aed; --canL:#1364c8; --canR:#1a9c41; --canA:#e08700;
+    --pwr:#e8352e; --pwrAlways:#005f5b; --pwr19:#9a3412; --pwr5:#7c3aed; --canL:#1364c8; --canR:#1a9c41; --canA:#e08700;
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#101315; --panel:#1b1f23; --ink:#e9ecef; --muted:#98a1ab; --line:#333a42;
-           --pwr:#ff5a52; --pwrAlways:#159e92; --pwr5:#b197fc; --canL:#4dabf7; --canR:#51cf66; --canA:#ffc046; }
+           --pwr:#ff5a52; --pwrAlways:#159e92; --pwr19:#fb923c; --pwr5:#b197fc; --canL:#4dabf7; --canR:#51cf66; --canA:#ffc046; }
   }
   *{box-sizing:border-box}
   /* one scroller only: the page itself never scrolls, #stage does */
@@ -67,7 +67,7 @@
   @page{ size:300mm 291mm; margin:6mm }   /* matches the 2220x2150 canvas */
   @media print{
     :root{--bg:#fff;--panel:#fff;--ink:#111;--muted:#555;--line:#bbb;
-          --pwr:#d92b24;--pwrAlways:#004f4c;--pwr5:#6f2fd0;--canL:#1364c8;--canR:#1a9c41;--canA:#c07500}
+          --pwr:#d92b24;--pwrAlways:#004f4c;--pwr19:#8f3010;--pwr5:#6f2fd0;--canL:#1364c8;--canR:#1a9c41;--canA:#c07500}
     html,body{height:auto;overflow:visible;background:#fff;display:block}
     header,#marq{display:none!important}
     #stage{display:block;overflow:visible;height:auto;min-height:0;padding-bottom:0}
@@ -93,6 +93,7 @@
   <div class="legend">
     <span class="lg"><span class="sw" style="border-color:var(--pwr)"></span>24 V power</span>
     <span class="lg"><span class="sw" style="border-color:var(--pwrAlways)"></span>Always-on 24 V</span>
+    <span class="lg"><span class="sw" style="border-color:var(--pwr19)"></span>19 V power</span>
     <span class="lg"><span class="sw" style="border-color:var(--pwr5)"></span>5 V power</span>
     <span class="lg"><span class="sw" style="border-color:var(--canL)"></span>CAN_leg_left</span>
     <span class="lg"><span class="sw" style="border-color:var(--canR)"></span>CAN_leg_right</span>
@@ -100,7 +101,7 @@
     <span class="lg"><span class="sw" style="border-color:var(--pwr);border-top-style:dashed"></span>XT30(2+2) power + CAN</span>
   </div>
   <div class="toolbar">
-    <button id="wedit" aria-label="Edit" title="Edit — drag components to move them; drag a square end-grip onto any connection point to re-attach a cable; drag a round bend to re-route; click a cable to add a bend; Alt-click a bend to delete; hold Alt to disable grid snap">
+    <button id="wedit" aria-label="Edit" title="Edit — drag components to move them; component centers snap into alignment; drag a square end-grip onto any connection point to re-attach a cable; drag a round bend to re-route; click a cable to add a bend; Alt-click a bend to delete; hold Alt to disable snapping">
       <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 7.5l3 3"/></svg></button>
     <button id="wexport" aria-label="Download PDF" title="Download as PDF — opens the print dialog; choose “Save as PDF” as the destination">
       <svg viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 16h10v5H7z"/></svg></button>
@@ -229,7 +230,8 @@ const BOXES = [
   {id:'rpi5v',x:205, y:410, w:110,h:62, t:'24 V → 5 V',   s:'DC-DC converter', a:'pwr5'},
   {id:'rpi',  x:40,  y:410, w:150,h:62, t:'Raspberry Pi', s:'5 V input', a:'pwr5'},
   {id:'led',  x:40,  y:580, w:150,h:62, t:'LED',          s:'5 V', round:1, a:'pwr5'},
-  {id:'orin', x:40,  y:600, w:180,h:74, t:'Jetson Orin',  s:'24 V · XT30', a:'pwrAlways'},
+  {id:'orin19v',x:240,y:606, w:130,h:62, t:'24 V → 19 V',  s:'DC-DC converter', a:'pwr19'},
+  {id:'orin', x:40,  y:600, w:180,h:74, t:'Jetson Orin',  s:'19 V · XT30', a:'pwr19'},
   {id:'can1', x:820, y:1180,w:150,h:62, t:'USB-CAN 1',    s:'left leg',  a:'canL'},
   {id:'can2', x:990, y:1180,w:150,h:62, t:'USB-CAN 2',    s:'arm',       a:'canA'},
   {id:'can3', x:1160,y:1180,w:150,h:62, t:'USB-CAN 3',    s:'right leg', a:'canR'},
@@ -246,8 +248,9 @@ const W = [
   {k:'pwrAlways', from:B('ysp','right'), to:B('mpsw','left'), lbl:'XT60'},
   {k:'pwr', from:B('mpsw','right'),to:C('base.mpwr','up'), wp:[[992.16,102]], lbl:'XT60'},
   {k:'pwrAlways', from:B('ysp','down'), to:C('baseA.batt','down'), wp:[[486,760],[378.9,760]], lbl:'XT60'},
-  // base_A distribution: 2 fans + Raspberry Pi through a 24 V to 5 V converter
-  {k:'pwrAlways', from:C('baseA.orin','left'),to:B('orin','right')},
+  // base_A distribution: 2 fans + Raspberry Pi and Orin through DC-DC converters
+  {k:'pwrAlways', from:C('baseA.orin','left'),to:B('orin19v','right'), lbl:'24 V'},
+  {k:'pwr19', from:B('orin19v','left'),to:B('orin','right'), lbl:'19 V'},
   {k:'pwrAlways', from:C('baseA.p1','up'), to:B('rpi5v','right'), wp:[[322.9,441]], lbl:'24 V'},
   {k:'pwr5', from:B('rpi5v','left'),  to:B('rpi','right')},
   {k:'pwr5', from:B('rpi5v','left'),  to:B('led','right')},
@@ -299,7 +302,7 @@ const gBody=el('g',{},svg), gWire=el('g',{},svg), gBreak=el('g',{},svg),
       gOver=el('g',{},svg), gConn=el('g',{},svg), gTop=el('g',{},svg),
       gWireLbl=el('g',{},svg), gBoardTitle=el('g',{},svg),
       gHit=el('g',{},svg), gHandle=el('g',{},svg);
-const COL={pwr:'var(--pwr)',pwrAlways:'var(--pwrAlways)',pwr5:'var(--pwr5)',canL:'var(--canL)',canR:'var(--canR)',canA:'var(--canA)',
+const COL={pwr:'var(--pwr)',pwrAlways:'var(--pwrAlways)',pwr19:'var(--pwr19)',pwr5:'var(--pwr5)',canL:'var(--canL)',canR:'var(--canR)',canA:'var(--canA)',
            ctl:'var(--muted)'};
 const RPAD=7;                       // padding around a footprint's ring
 const BOARD_R=22;                   // shared crop/frame radius for board artwork
@@ -681,6 +684,40 @@ if(SAVED_LAYOUT.wp.length===34&&SAVED_LAYOUT.boxes.length===11){
 }
 SAVED_LAYOUT={"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"boxes":[[-30,60],[230,72],[422,76],[700,32],[-30,250],[-30,330],[155,410],[-30,410],[-30,580],[-30,490],[820,1260],[970,1170],[1100,1260]],"ends":[[{"b":"batt","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"mpsw","s":"left"}],[{"b":"mpsw","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"ysp","s":"down"},{"c":"baseA.batt","s":"down"}],[{"c":"baseA.orin","s":"left"},{"b":"orin","s":"right"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"up"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"up"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"motors":[[690,560],[1610,880],[530,1250],[430,1900],[910,1990],[1960,1200],[1230,1900],[1720,1990],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[690,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1280],[690,1250]],[[742,1788],[430,1788]],[[560,1590],[560,1990],[832,1990]],[[1000,1592],[1000,1960]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1230,1788]],[[1360,1590],[1360,1990],[1632,1990]],[[1800,1592],[1800,1960]],[[920,1150]],[],[[1130,1140]]]};/*CURRENT_DEFAULT_V3*/
 SAVED_LAYOUT={"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"boxes":[[-30,60],[230,72],[422,76],[700,32],[-30,250],[-30,330],[155,410],[-30,410],[-30,490],[-30,570],[820,1260],[970,1170],[1100,1260]],"ends":[[{"b":"batt","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"mpsw","s":"left"}],[{"b":"mpsw","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"ysp","s":"down"},{"c":"baseA.batt","s":"down"}],[{"c":"baseA.orin","s":"left"},{"b":"orin","s":"right"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"down"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"up"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"up"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"motors":[[690,560],[1610,880],[530,1250],[430,1900],[910,1990],[1960,1200],[1230,1900],[1720,1990],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[690,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1280],[690,1250]],[[742,1788],[430,1788]],[[560,1590],[560,1990],[832,1990]],[[1000,1592],[1000,1960]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1230,1788]],[[1360,1590],[1360,1990],[1632,1990]],[[1800,1592],[1800,1960]],[[920,1150]],[],[[1130,1140]]]};/*CURRENT_DEFAULT_V4*/
+// Preserve layouts saved before the Orin's 24 V to 19 V converter existed.
+function addOrinConverterToState(s){
+  if(s?.wp?.length===W.length-1 && s?.ends?.length===W.length-1 && s?.boxes?.length===BOXES.length-1){
+    const orin=s.boxes[9] || [40,600];
+    s.wp.splice(5,1,[],[]);
+    s.ends.splice(5,1,
+      [{c:'baseA.orin',s:'left'},{b:'orin19v',s:'right'}],
+      [{b:'orin19v',s:'left'},{b:'orin',s:'right'}]);
+    s.boxes.splice(9,0,[orin[0]+200,orin[1]+6]);
+  }
+  return s;
+}
+function alignOrinPowerInState(s){
+  if(!s?.boards?.[1] || !s?.boxes?.[9] || !s?.boxes?.[10]) return s;
+  const baseA=BOARDS.baseA;
+  const port=baseA.conn.find(c=>c.id==='orin');
+  const centerY=s.boards[1][1]+mm(port.y-baseA.y0);
+  s.boxes[9][1]=centerY-BOXES[9].h/2;
+  s.boxes[10][1]=centerY-BOXES[10].h/2;
+  return s;
+}
+function alignOrinPairInState(s){
+  if(!s?.boxes?.[9] || !s?.boxes?.[10]) return s;
+  const converter=s.boxes[9], orin=s.boxes[10];
+  const converterCenter=[converter[0]+BOXES[9].w/2,converter[1]+BOXES[9].h/2];
+  const orinCenter=[orin[0]+BOXES[10].w/2,orin[1]+BOXES[10].h/2];
+  if(Math.abs(converterCenter[1]-orinCenter[1])>Math.abs(converterCenter[0]-orinCenter[0]))
+    converter[0]=orinCenter[0]-BOXES[9].w/2; // stacked: share a vertical centerline
+  else
+    converter[1]=orinCenter[1]-BOXES[9].h/2; // side by side: share a horizontal centerline
+  return s;
+}
+SAVED_LAYOUT=alignOrinPowerInState(addOrinConverterToState(SAVED_LAYOUT));
+SAVED_LAYOUT={"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[690,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1260],[710,1230]],[[742,1788],[630,1800],[520,1800]],[[560,1590],[540,1860],[750,1890]],[[1000,1592],[1000,1820]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1330,1790]],[[1360,1590],[1360,1870],[1560,1890]],[[1800,1592],[1810,1870]],[[920,1150]],[],[[1130,1140]]],"ends":[[{"b":"batt","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"mpsw","s":"left"}],[{"b":"mpsw","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"ysp","s":"down"},{"c":"baseA.batt","s":"down"}],[{"c":"baseA.orin","s":"left"},{"b":"orin19v","s":"right"}],[{"b":"orin19v","s":"down"},{"b":"orin","s":"up"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"down"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"right"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"right"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"motors":[[690,560],[1720,940],[500,1230],[390,1800],[890,1890],[1960,1200],[1200,1790],[1700,1890],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"boxes":[[-30,60],[230,72],[422,76],[700,32],[-30,250],[-30,330],[155,410],[-30,410],[-30,490],[-5,578.944],[-30,692.944],[820,1260],[970,1170],[1100,1260]]};/*CURRENT_DEFAULT_V5*/
 const snapshot=()=>({
   wp:W.map(w=>w.wp||[]), ends:W.map(w=>[w.from,w.to]),
   boards:Object.keys(BOARDS).map(k=>[BOARDS[k].ox,BOARDS[k].oy]),
@@ -703,7 +740,19 @@ function applyState(s){
 function loadState(){
   // baked-in layout first, then any in-progress working layout
   if(SAVED_LAYOUT){ DEFAULTS=JSON.stringify(SAVED_LAYOUT); applyState(SAVED_LAYOUT); }
-  try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s) applyState(s); }catch(e){}
+  try{
+    const s=addOrinConverterToState(JSON.parse(localStorage.getItem(KEY)||'null'));
+    if(s){
+      // Align the converter with Orin once in whichever direction the user arranged them.
+      const alignKey=KEY+'_orin_pair_aligned_v2';
+      if(localStorage.getItem(alignKey)!=='1'){
+        alignOrinPairInState(s);
+        localStorage.setItem(KEY,JSON.stringify(s));
+        localStorage.setItem(alignKey,'1');
+      }
+      applyState(s);
+    }
+  }catch(e){}
 }
 const saveState=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(snapshot())); }catch(e){} };
 
@@ -781,6 +830,18 @@ function insertAt(o,px,py){
   return Math.max(0,Math.min(n,r-1));
 }
 const snapv=v=>Math.round(v/snap)*snap;
+const CENTER_SNAP=8;
+function snapBoxCenter(box,nx,ny){
+  let x=nx,y=ny,dx=CENTER_SNAP+1,dy=CENTER_SNAP+1;
+  const cx=nx+box.w/2,cy=ny+box.h/2;
+  BOXES.forEach(other=>{
+    if(other===box) return;
+    const ox=other.x+other.w/2,oy=other.y+other.h/2;
+    if(Math.abs(cx-ox)<dx){dx=Math.abs(cx-ox);x=nx+ox-cx;}
+    if(Math.abs(cy-oy)<dy){dy=Math.abs(cy-oy);y=ny+oy-cy;}
+  });
+  return [x,y];
+}
 
 let hDrag=null;      // dragging a bend
 let eDrag=null;      // dragging a wire end onto another anchor
@@ -829,7 +890,9 @@ addEventListener('pointermove',e=>{
     const [vx,vy]=toVB(e);
     const dx=(e.altKey?vx:snapv(vx))-(e.altKey?cDrag.vx:snapv(cDrag.vx));
     const dy=(e.altKey?vy:snapv(vy))-(e.altKey?cDrag.vy:snapv(cDrag.vy));
-    const nx=cDrag.start[0]+dx, ny=cDrag.start[1]+dy, o=cDrag.o;
+    let nx=cDrag.start[0]+dx, ny=cDrag.start[1]+dy;
+    const o=cDrag.o;
+    if(!e.altKey&&cDrag.kind==='box') [nx,ny]=snapBoxCenter(o,nx,ny);
     if(cDrag.kind==='board'){o.ox=nx;o.oy=ny;}
     else if(cDrag.kind==='motor'){o.cx=nx;o.cy=ny;}
     else {o.x=nx;o.y=ny;}
