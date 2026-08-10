@@ -33,11 +33,11 @@ Jump to: [Wiring Diagram](https://pineapple-biped.github.io/pineapple_v3_pcb_bas
 
 | Image | Footprint | Quantity | Note | Link |
 |:---:|:---|:---:|:---|:---:|
-| <img src="IMG/XT60PB.jpg" width="120"> | AMASS_XT60-M_1x02_P7.20mm_Vertical | 2 | XT60 male, vertical | [Buy](https://a.co/d/05qLNcoT) |
-| <img src="IMG/XT30UPB.jpg" width="120"> | AMASS_XT30UPB-F_1x02_P5.0mm_Vertical | 5 | XT30 female, vertical board mount | [Buy](https://a.co/d/0cWJWlBO) |
-| <img src="IMG/XT30UPB.jpg" width="120"> | AMASS_XT30UPB-M_1x02_P5.0mm_Vertical | 2 | XT30 male, vertical board mount | [Buy](https://a.co/d/0cWJWlBO) |
-| <img src="IMG/XT30(2+2)PB.jpg" width="120"> | XT30_22_M_vertical | 11 | XT30 2+2 (power+signal) male, vertical | [Buy](https://a.co/d/0cWJWlBO) |
-| <img src="IMG/XT30(2+2)PW.jpg" width="120"> | CONN-TH_4P-XT30PW-M | 4 | XT30 2+2 (power+signal) male, horizontal | [Buy](https://a.co/d/0cWJWlBO) |
+| <img src="IMG/XT60PB.jpg" width="120"> | AMASS_XT60-M_1x02_P7.20mm_Vertical | 2 | XT60 male, vertical | [Buy](https://a.co/d/05ssxZs4) |
+| <img src="IMG/XT30UPB.jpg" width="120"> | AMASS_XT30UPB-F_1x02_P5.0mm_Vertical | 5 | XT30 female, vertical board mount | [Buy](https://a.co/d/03eimrGW) |
+| <img src="IMG/XT30UPB.jpg" width="120"> | AMASS_XT30UPB-M_1x02_P5.0mm_Vertical | 2 | XT30 male, vertical board mount | [Buy](https://a.co/d/03eimrGW) |
+| <img src="IMG/XT30(2+2)PB.jpg" width="120"> | XT30_22_M_vertical | 11 | XT30 2+2 (power+signal) male, vertical | [Buy](https://a.co/d/090AV8O2) |
+| <img src="IMG/XT30(2+2)PW.jpg" width="120"> | CONN-TH_4P-XT30PW-M | 4 | XT30 2+2 (power+signal) male, horizontal | [Buy](https://a.co/d/07atAX5Q) |
 
 **JST XH2.5 connector**
 
@@ -113,3 +113,49 @@ Jump to: [Wiring Diagram](https://pineapple-biped.github.io/pineapple_v3_pcb_bas
 2. **Always use the plastic ring before putting in the screw. Without it, the screw can scratch the surface and cause a short circuit.**
 3. Solder the small parts first, then move to the bigger ones: resistor → GH → XH → horizontal XT30 → vertical XT30 → XT60.
 4. Before connecting the battery, use a multimeter to check that 24V and GND are not shorted.
+
+## Cable-Side Connectors & Wire
+
+Mating (cable-side) connectors for the board-mounted headers above, bought separately from the wire. *(Ordering at least double the quantity is recommended.)*
+
+**XT Series connector**
+
+| Model | Quantity | Link |
+|:---|:---:|:---:|
+| Amass XT60 M/F pairs | 2 | [Buy](https://a.co/d/0iJIH60y) |
+| Amass XT30U M/F pairs | 4 | [Buy](https://a.co/d/03DfScdx) |
+| Amass XT30(2+2) Female | 40 | [Buy](https://a.co/d/04AaJYJ6) |
+
+**JST XH2.5 connector**
+
+| Model | Quantity | Link |
+|:---|:---:|:---:|
+| XHP-2 (Female Housing) | 8 | [Buy](https://www.digikey.com/en/mylists/list/J3JJPNNBFI) |
+| SXH-001T-P0.6N (Female Pin) | 16 | [Buy](https://www.digikey.com/en/mylists/list/J3JJPNNBFI) |
+
+**JST GH1.25 connector**
+
+| Model | Quantity | Link |
+|:---|:---:|:---:|
+| GHR-02V-S (Female Housing) | 18 | [Buy](https://www.digikey.com/en/mylists/list/J3JJPNNBFI) |
+| SSHL-002T-P0.2 (Female Pin) | 36 | [Buy](https://www.digikey.com/en/mylists/list/J3JJPNNBFI) |
+
+**Wire**
+
+| Model | Used for | Link |
+|:---|:---|:---:|
+| 12AWG Silicone Wire | XT60 | [Buy](https://www.amazon.com/BNTECHGO-Silicone-Flexible-Strands-Stranded/dp/B01CJJU6NU) |
+| 16AWG Silicone Wire | XT30 / XT30(2+2) power pins | [Buy](https://www.amazon.com/TUOFENG-Silicone-temperature-resistance-applications/dp/B075L5Y6L9) |
+| 22AWG Silicone Wire | XT30(2+2) signal pins / JST XH2.5 | [Buy](https://www.amazon.com/Electric-Flexible-Silicone-different-Electronic/dp/B07G2JWYDW) |
+| 28AWG Silicone Wire | JST GH1.25 | [Buy](https://www.amazon.com/TUOFENG-Stranded-Kit-Flexible-Silicone-Different/dp/B07G2HFCS1) |
+
+## Additional Components
+
+*(Quantities below are placeholders — confirm against the actual design before ordering.)*
+
+| Model | Quantity | Note | Link |
+|:---|:---:|:---|:---:|
+| KWONONG LED Latching Push Button Switch, 16mm, White, IP67, 5–24V 20A 1NO, with wire socket plug | 1 | Panel-mount illuminated button | [Buy](https://a.co/d/07mCCft6) |
+| 16mm Latching Emergency Stop Push Button, Mushroom Head, Stainless Steel Red, SPDT 1NO 1NC, with wired socket | 1 | E-stop switch | [Buy](https://a.co/d/010Uzxba) |
+| HiLetgo 1-Channel 5V 30A Relay Module, Optocoupler Isolation, High/Low Trigger | 1 | 2-pack per listing | [Buy](https://a.co/d/0j52deIn) |
+| chenyang USB-C DIY Connector, USB 3.1 Type C 24-Pin Male Plug, Solder Adapter with PCB Board | 1 | 10-pack per listing | [Buy](https://a.co/d/0d8Ahj8i) |
