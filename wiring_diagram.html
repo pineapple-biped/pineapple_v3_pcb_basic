@@ -98,6 +98,7 @@
     <span class="lg"><span class="sw" style="border-color:var(--canL)"></span>CAN_leg_left</span>
     <span class="lg"><span class="sw" style="border-color:var(--canR)"></span>CAN_leg_right</span>
     <span class="lg"><span class="sw" style="border-color:var(--canA)"></span>CAN_arm</span>
+    <span class="lg"><span class="sw" style="border-color:var(--muted)"></span>Relay control</span>
     <span class="lg"><span class="sw" style="border-color:var(--pwr);border-top-style:dashed"></span>XT30(2+2) power + CAN</span>
   </div>
   <div class="toolbar">
@@ -222,9 +223,9 @@ const MOTORS = [
 ];
 const BOXES = [
   {id:'batt', x:60,  y:60,  w:170,h:84, t:'Battery 24 V', s:'XT60 female lead', a:'pwrAlways'},
-  {id:'sw',   x:280, y:72,  w:96, h:60, t:'Power',        s:'switch', round:1, a:'pwrAlways'},
-  {id:'ysp',  x:432, y:76,  w:108,h:52, t:'Y-split',      s:'XT60', round:1, a:'pwrAlways'},
-  {id:'mpsw', x:700, y:32,  w:140,h:140,t:'Motor Power',  s:'switch', emergency:1, a:'pwr'},
+  {id:'sw',   x:400, y:72,  w:96, h:60, t:'Power',        s:'switch', round:1, a:'pwrAlways'},
+  {id:'ysp',  x:260, y:76,  w:108,h:52, t:'Y-split',      s:'XT60', round:1, a:'pwrAlways'},
+  {id:'relay',x:560, y:170, w:150,h:72, t:'Motor Power Relay',s:'24 V contactor', a:'pwr'},
   {id:'fan1', x:40,  y:250, w:150,h:62, t:'Fan 1',        s:'24 V · XH2.5', a:'pwrAlways'},
   {id:'fan2', x:40,  y:330, w:150,h:62, t:'Fan 2',        s:'24 V · XH2.5', a:'pwrAlways'},
   {id:'rpi5v',x:205, y:410, w:110,h:62, t:'24 V → 5 V',   s:'DC-DC converter', a:'pwr5'},
@@ -235,19 +236,21 @@ const BOXES = [
   {id:'can1', x:820, y:1180,w:150,h:62, t:'USB-CAN 1',    s:'left leg',  a:'canL'},
   {id:'can2', x:990, y:1180,w:150,h:62, t:'USB-CAN 2',    s:'arm',       a:'canA'},
   {id:'can3', x:1160,y:1180,w:150,h:62, t:'USB-CAN 3',    s:'right leg', a:'canR'},
+  {id:'estop',x:575, y:274, w:120,h:120,t:'Emergency Stop',s:'relay control', emergency:1, a:'ctl'},
 ];
 // endpoint shorthands: connector / motor / box / free point
 const C=(r,s)=>({c:r,s}), M=(r,s)=>({m:r,s}), B=(r,s)=>({b:r,s}), P=p=>({p});
 
 /* ====================== 3. Wires (from → waypoints → to) =================== */
 const W = [
-  // battery → switch → XT60 Y-split; one branch runs the motor bus through the
-  // emergency Motor Power switch, the other feeds base_A directly
-  {k:'pwrAlways', from:B('batt','right'), to:B('sw','left')},
-  {k:'pwrAlways', from:B('sw','right'),  to:B('ysp','left')},
-  {k:'pwrAlways', from:B('ysp','right'), to:B('mpsw','left'), lbl:'XT60'},
-  {k:'pwr', from:B('mpsw','right'),to:C('base.mpwr','up'), wp:[[992.16,102]], lbl:'XT60'},
-  {k:'pwrAlways', from:B('ysp','down'), to:C('baseA.batt','down'), wp:[[486,760],[378.9,760]], lbl:'XT60'},
+  // The Y-split sits immediately after the battery. Power and the motor relay
+  // are independent branches: Power feeds base_A; the relay feeds the motors.
+  {k:'pwrAlways', from:B('batt','right'), to:B('ysp','left')},
+  {k:'pwrAlways', from:B('ysp','right'),  to:B('sw','left')},
+  {k:'pwrAlways', from:B('sw','down'), to:C('baseA.batt','down'), wp:[[448,280],[570,760],[378.9,760]], lbl:'XT60'},
+  {k:'pwrAlways', from:B('ysp','down'), to:B('relay','left'), wp:[[314,206]], lbl:'XT60'},
+  {k:'pwr', from:B('relay','right'),to:C('base.mpwr','up'), wp:[[992.16,206]], lbl:'XT60'},
+  {k:'ctl', from:B('relay','down'),to:B('estop','up'), lbl:'control'},
   // base_A distribution: 2 fans + Raspberry Pi and Orin through DC-DC converters
   {k:'pwrAlways', from:C('baseA.orin','left'),to:B('orin19v','right'), lbl:'24 V'},
   {k:'pwr19', from:B('orin19v','left'),to:B('orin','right'), lbl:'19 V'},
@@ -390,9 +393,9 @@ function drawBoards(){
       const cx=b.w/2,cy=b.h/2,r=b.w/2;
       el('circle',{cx,cy,r,fill:'#f4c430',stroke:'#8a6400','stroke-width':3},g);
       el('circle',{cx,cy,r:r*.78,fill:'#d92b24',stroke:'#7c1814','stroke-width':3},g);
-      txt('Motor Power',cx,cy-7,'bt',{'text-anchor':'middle','font-size':14},g);
-      txt('switch',cx,cy+11,'bt',{'text-anchor':'middle','font-size':14},g);
-      txt('EMERGENCY STOP',cx,cy+30,'bt',{'text-anchor':'middle','font-size':9},g);
+      txt('Emergency',cx,cy-10,'bt',{'text-anchor':'middle','font-size':14},g);
+      txt('Stop',cx,cy+9,'bt',{'text-anchor':'middle','font-size':14},g);
+      txt('RELAY CONTROL',cx,cy+29,'bt',{'text-anchor':'middle','font-size':9},g);
     }else{
       el('rect',{x:0,y:0,width:b.w,height:b.h,rx:b.round?b.h/2:10,
                  fill:'var(--panel)',stroke:COL[b.a],'stroke-width':2.5},g);
@@ -686,7 +689,8 @@ SAVED_LAYOUT={"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[14
 SAVED_LAYOUT={"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"boxes":[[-30,60],[230,72],[422,76],[700,32],[-30,250],[-30,330],[155,410],[-30,410],[-30,490],[-30,570],[820,1260],[970,1170],[1100,1260]],"ends":[[{"b":"batt","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"mpsw","s":"left"}],[{"b":"mpsw","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"ysp","s":"down"},{"c":"baseA.batt","s":"down"}],[{"c":"baseA.orin","s":"left"},{"b":"orin","s":"right"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"down"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"up"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"up"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"motors":[[690,560],[1610,880],[530,1250],[430,1900],[910,1990],[1960,1200],[1230,1900],[1720,1990],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[690,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1280],[690,1250]],[[742,1788],[430,1788]],[[560,1590],[560,1990],[832,1990]],[[1000,1592],[1000,1960]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1230,1788]],[[1360,1590],[1360,1990],[1632,1990]],[[1800,1592],[1800,1960]],[[920,1150]],[],[[1130,1140]]]};/*CURRENT_DEFAULT_V4*/
 // Preserve layouts saved before the Orin's 24 V to 19 V converter existed.
 function addOrinConverterToState(s){
-  if(s?.wp?.length===W.length-1 && s?.ends?.length===W.length-1 && s?.boxes?.length===BOXES.length-1){
+  // These layouts predate both the Orin converter and the restored relay/E-stop.
+  if(s?.wp?.length===W.length-2 && s?.ends?.length===W.length-2 && s?.boxes?.length===BOXES.length-2){
     const orin=s.boxes[9] || [40,600];
     s.wp.splice(5,1,[],[]);
     s.ends.splice(5,1,
@@ -718,6 +722,45 @@ function alignOrinPairInState(s){
 }
 SAVED_LAYOUT=alignOrinPowerInState(addOrinConverterToState(SAVED_LAYOUT));
 SAVED_LAYOUT={"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[690,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1260],[710,1230]],[[742,1788],[630,1800],[520,1800]],[[560,1590],[540,1860],[750,1890]],[[1000,1592],[1000,1820]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1330,1790]],[[1360,1590],[1360,1870],[1560,1890]],[[1800,1592],[1810,1870]],[[920,1150]],[],[[1130,1140]]],"ends":[[{"b":"batt","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"mpsw","s":"left"}],[{"b":"mpsw","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"ysp","s":"down"},{"c":"baseA.batt","s":"down"}],[{"c":"baseA.orin","s":"left"},{"b":"orin19v","s":"right"}],[{"b":"orin19v","s":"down"},{"b":"orin","s":"up"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"down"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"right"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"right"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"motors":[[690,560],[1720,940],[500,1230],[390,1800],[890,1890],[1960,1200],[1200,1790],[1700,1890],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"boxes":[[-30,60],[230,72],[422,76],[700,32],[-30,250],[-30,330],[155,410],[-30,410],[-30,490],[-5,578.944],[-30,692.944],[820,1260],[970,1170],[1100,1260]]};/*CURRENT_DEFAULT_V5*/
+// Restore the motor relay and its separate emergency-stop control while keeping
+// every other component at the user's current saved position.
+function upgradeMotorRelayState(s){
+  if(s?.wp?.length!==W.length-1 || s?.ends?.length!==W.length-1 ||
+     s?.boxes?.length!==BOXES.length-1 || s.ends?.[2]?.[1]?.b!=='mpsw') return s;
+
+  const battery=s.boxes[0] || [-30,60];
+  const bx=battery[0], by=battery[1];
+  const ysplit=[bx+200,by+16];
+  const power=[bx+340,by+12];
+  const relay=[bx+500,by+110];
+  const estop=[bx+515,by+214];
+  const ysplitCenterX=ysplit[0]+BOXES[2].w/2;
+  const powerCenterX=power[0]+BOXES[1].w/2;
+  const relayCenterY=relay[1]+BOXES[3].h/2;
+
+  s.wp.splice(0,5,
+    [],
+    [],
+    [[powerCenterX,by+220],[570,760],[378.9,760]],
+    [[ysplitCenterX,relayCenterY]],
+    [[992.16,relayCenterY]],
+    []);
+  s.ends.splice(0,5,
+    [{b:'batt',s:'right'},{b:'ysp',s:'left'}],
+    [{b:'ysp',s:'right'},{b:'sw',s:'left'}],
+    [{b:'sw',s:'down'},{c:'baseA.batt',s:'down'}],
+    [{b:'ysp',s:'down'},{b:'relay',s:'left'}],
+    [{b:'relay',s:'right'},{c:'base.mpwr',s:'up'}],
+    [{b:'relay',s:'down'},{b:'estop',s:'up'}]);
+  s.boxes[1]=power;
+  s.boxes[2]=ysplit;
+  s.boxes[3]=relay;
+  s.boxes.push(estop);
+  return s;
+}
+SAVED_LAYOUT=upgradeMotorRelayState(SAVED_LAYOUT);/*CURRENT_DEFAULT_V6*/
+SAVED_LAYOUT={"wp":[[],[],[[550,220],[550,640],[530,760],[378.9,760]],[[320,30]],[[992.16,206]],[],[],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[810,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1260],[710,1230]],[[742,1788],[630,1800],[520,1800]],[[560,1590],[540,1860],[750,1890]],[[1000,1592],[1000,1820]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1330,1790]],[[1360,1590],[1360,1870],[1560,1890]],[[1800,1592],[1810,1870]],[[920,1150]],[],[[1130,1140]]],"ends":[[{"b":"batt","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"c":"baseA.batt","s":"down"}],[{"b":"ysp","s":"up"},{"b":"relay","s":"left"}],[{"b":"relay","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"relay","s":"down"},{"b":"estop","s":"up"}],[{"c":"baseA.orin","s":"left"},{"b":"orin19v","s":"right"}],[{"b":"orin19v","s":"down"},{"b":"orin","s":"up"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"down"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"right"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"right"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"motors":[[770,570],[1720,940],[500,1230],[390,1800],[890,1890],[1960,1200],[1200,1790],[1700,1890],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"boxes":[[-30,60],[370,72],[210,76],[600,-10],[-30,250],[-30,330],[155,410],[-30,410],[-30,490],[-5,578.944],[-30,692.944],[820,1260],[970,1170],[1100,1260],[615,124]]};/*CURRENT_DEFAULT_V7*/
+
 const snapshot=()=>({
   wp:W.map(w=>w.wp||[]), ends:W.map(w=>[w.from,w.to]),
   boards:Object.keys(BOARDS).map(k=>[BOARDS[k].ox,BOARDS[k].oy]),
@@ -741,15 +784,16 @@ function loadState(){
   // baked-in layout first, then any in-progress working layout
   if(SAVED_LAYOUT){ DEFAULTS=JSON.stringify(SAVED_LAYOUT); applyState(SAVED_LAYOUT); }
   try{
-    const s=addOrinConverterToState(JSON.parse(localStorage.getItem(KEY)||'null'));
+    const s=upgradeMotorRelayState(addOrinConverterToState(JSON.parse(localStorage.getItem(KEY)||'null')));
     if(s){
       // Align the converter with Orin once in whichever direction the user arranged them.
       const alignKey=KEY+'_orin_pair_aligned_v2';
       if(localStorage.getItem(alignKey)!=='1'){
         alignOrinPairInState(s);
-        localStorage.setItem(KEY,JSON.stringify(s));
         localStorage.setItem(alignKey,'1');
       }
+      // Persist one-time topology upgrades before the user starts fine-tuning.
+      localStorage.setItem(KEY,JSON.stringify(s));
       applyState(s);
     }
   }catch(e){}
