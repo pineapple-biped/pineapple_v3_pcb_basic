@@ -1204,6 +1204,17 @@
 			(pintype "passive")
 			(uuid "8f8a0f93-7e77-45ba-87c7-46c10f27bb37")
 		)
+		(model "${KIPRJMOD}/../3dmodels/XT30_22_M_vertical.step"
+			(offset
+				(xyz 4.325 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 180)
+			)
+		)
 	)
 	(footprint "Connector_AMASS:AMASS_XT30UPB-F_1x02_P5.0mm_Vertical"
 		(layer "F.Cu")
@@ -1505,9 +1516,9 @@
 			(pintype "passive")
 			(uuid "86d04a4b-13d8-4afc-89fb-26ba98274868")
 		)
-		(model "${KICAD8_3DMODEL_DIR}/Connector_AMASS.3dshapes/AMASS_XT30UPB-F_1x02_P5.0mm_Vertical.wrl"
+		(model "${KIPRJMOD}/../3dmodels/AMASS_XT30UPB-F_1x02_P5.0mm_Vertical.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 2.5 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -1882,6 +1893,17 @@
 			(pinfunction "Pin_4")
 			(pintype "passive")
 			(uuid "433bf63b-c3d9-4888-b724-84c9742d9883")
+		)
+		(model "${KIPRJMOD}/../3dmodels/XT30_22_M_vertical.step"
+			(offset
+				(xyz 4.325 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 180)
+			)
 		)
 	)
 	(footprint "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical"
@@ -3065,9 +3087,9 @@
 			(pintype "passive")
 			(uuid "929ee518-3200-477b-b6b1-b838edde0ab4")
 		)
-		(model "${KICAD8_3DMODEL_DIR}/Connector_AMASS.3dshapes/AMASS_XT30UPB-F_1x02_P5.0mm_Vertical.wrl"
+		(model "${KIPRJMOD}/../3dmodels/AMASS_XT30UPB-F_1x02_P5.0mm_Vertical.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 2.5 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -4109,6 +4131,17 @@
 			(pinfunction "Pin_4")
 			(pintype "passive")
 			(uuid "5a63c265-2183-48ff-b3d9-9e96397ee6b8")
+		)
+		(model "${KIPRJMOD}/../3dmodels/XT30_22_M_vertical.step"
+			(offset
+				(xyz 4.325 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 180)
+			)
 		)
 	)
 	(gr_line

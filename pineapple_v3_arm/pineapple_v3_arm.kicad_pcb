@@ -582,6 +582,17 @@
 			(pintype "passive")
 			(uuid "0975df77-e682-481a-9432-70f5c4124961")
 		)
+		(model "${KIPRJMOD}/../3dmodels/XT30_22_M_vertical.step"
+			(offset
+				(xyz 4.325 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 180)
+			)
+		)
 	)
 	(footprint "XT30_M_vertical:XT30_22_M_vertical"
 		(layer "F.Cu")
@@ -735,6 +746,17 @@
 			(pinfunction "Pin_4")
 			(pintype "passive")
 			(uuid "f22bc2f2-bdc2-4f17-ad55-0955fdd7a7dc")
+		)
+		(model "${KIPRJMOD}/../3dmodels/XT30_22_M_vertical.step"
+			(offset
+				(xyz 4.325 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 180)
+			)
 		)
 	)
 	(footprint "MountingHole:MountingHole_2.7mm_M2.5"
@@ -1005,6 +1027,17 @@
 			(pintype "passive")
 			(uuid "4dde764e-d3cd-4590-bba5-2efd40598227")
 		)
+		(model "${KIPRJMOD}/../3dmodels/XT30_22_M_vertical.step"
+			(offset
+				(xyz 4.325 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 180)
+			)
+		)
 	)
 	(footprint "XT30_M_vertical:XT30_22_M_vertical"
 		(layer "F.Cu")
@@ -1158,6 +1191,17 @@
 			(pinfunction "Pin_4")
 			(pintype "passive")
 			(uuid "90c9ce47-efba-4120-b45a-4076b19cdc1b")
+		)
+		(model "${KIPRJMOD}/../3dmodels/XT30_22_M_vertical.step"
+			(offset
+				(xyz 4.325 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 180)
+			)
 		)
 	)
 	(gr_line

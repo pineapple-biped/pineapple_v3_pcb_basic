@@ -482,7 +482,7 @@
       "plot": "../Gerbers/pineapple_v3_base_gbr/",
       "pos_files": "",
       "specctra_dsn": "",
-      "step": "",
+      "step": "pineapple_v3_base.step",
       "svg": "",
       "vrml": ""
     },

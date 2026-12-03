@@ -134,15 +134,18 @@ const S = 8, mm = v => v * S;
 const BOARDS = {
   base: {
     ox:825, oy:780, x0:121.5, y0:63.5, wmm:49, hmm:28,
-    img:'IMG/pineapple_v3_base.png', bb:[122,142,2313,1322,2557,1606],
+    img:'IMG/pineapple_v3_base.png', bb:[494,354,1569,897,2557,1606],
     title:'base', canKey:'canA',
     conn:[
       {id:'L_hip', ref:'J4', lbl:'L-hip',     n:'comboL', x:134.400,y:74.800,w:6.20, h:16.50,side:'up'},
       {id:'mpwr',  ref:'J1', lbl:'motor-pwr', n:'pwr',    x:142.395,y:73.400,w:9.20, h:16.50,side:'up'},
       {id:'arm',   ref:'J22',lbl:'arm',       n:'comboA', x:150.400,y:74.800,w:6.20, h:16.50,side:'up'},
       {id:'R_hip', ref:'J23',lbl:'R-hip',     n:'comboR', x:157.000,y:74.800,w:6.20, h:16.50,side:'up'},
-      {id:'L_leg', ref:'J2', lbl:'L-leg',     n:'pwr',    x:128.000,y:75.700,w:6.20, h:11.20,side:'left'},
-      {id:'R_leg', ref:'J3', lbl:'R-leg',     n:'pwr',    x:163.600,y:75.800,w:6.20, h:11.20,side:'right'},
+      // J2/J3 courtyards sit at x 128.000 / 163.600, but the XT30UPB-F STEP model
+      // renders ~2 mm outboard of its own footprint, so these two rings follow the
+      // picture rather than the pads (measured off IMG/pineapple_v3_base.png).
+      {id:'L_leg', ref:'J2', lbl:'L-leg',     n:'pwr',    x:126.000,y:75.700,w:6.20, h:11.20,side:'left'},
+      {id:'R_leg', ref:'J3', lbl:'R-leg',     n:'pwr',    x:165.400,y:75.800,w:6.20, h:11.20,side:'right'},
       {id:'L_out', ref:'J6', lbl:'L-out',     n:'canL',   x:131.800,y:86.650,w:6.96, h:6.60, side:'down'},
       {id:'L_in',  ref:'J5', lbl:'L-in',      n:'canL',   x:138.925,y:86.650,w:6.96, h:6.60, side:'down'},
       {id:'arm_in',ref:'J24',lbl:'arm-in',    n:'canA',   x:146.075,y:86.650,w:6.96, h:6.60, side:'down'},
@@ -152,7 +155,7 @@ const BOARDS = {
   },
   baseA: {
     ox:240, oy:480, x0:69.5, y0:25.5, wmm:34.5, hmm:27.5,
-    img:'IMG/pineapple_v3_base_A.png', bb:[320,39,1917,1528,2557,1606],
+    img:'IMG/pineapple_v3_base_A.png', bb:[490,174,1577,1258,2557,1606],
     title:'base_A', canKey:'canA', noFrame:1,
     conn:[
       {id:'p1',  ref:'J5', lbl:'24VDC',  n:'pwrAlways', x:79.866,y:31.516,w:6.75,h:8.40, side:'up'},
@@ -181,7 +184,7 @@ const BOARDS = {
   armA: {
     ox:1400, oy:300, x0:99, y0:32.5, wmm:18, hmm:39.25, canKey:'canA',
     title:'arm  #1',
-    img:'IMG/pineapple_v3_arm.png', bb:[917,15,723,1576,2557,1606],
+    img:'IMG/pineapple_v3_arm.png', bb:[918,16,721,1574,2557,1606],
     conn:[
       {id:'P1',ref:'J1',lbl:'P1',n:'combo',x:107.9,y:42.5,w:16.50,h:6.20,side:'up'},
       {id:'P2',ref:'J2',lbl:'P2',n:'combo',x:107.9,y:49.0,w:16.50,h:6.20,side:'left'},
@@ -192,7 +195,7 @@ const BOARDS = {
   armB: {
     ox:1700, oy:300, x0:99, y0:32.5, wmm:18, hmm:39.25, canKey:'canA',
     title:'arm  #2',
-    img:'IMG/pineapple_v3_arm.png', bb:[917,15,723,1576,2557,1606],
+    img:'IMG/pineapple_v3_arm.png', bb:[918,16,721,1574,2557,1606],
     conn:[
       {id:'P1',ref:'J1',lbl:'P1',      n:'combo',x:107.9,y:42.5,w:16.50,h:6.20,side:'up'},
       {id:'P2',ref:'J2',lbl:'P2',      n:'combo',x:107.9,y:49.0,w:16.50,h:6.20,side:'right'},
@@ -237,6 +240,11 @@ const BOXES = [
   {id:'can2', x:990, y:1180,w:150,h:62, t:'USB-CAN 2',    s:'arm',       a:'canA'},
   {id:'can3', x:1160,y:1180,w:150,h:62, t:'USB-CAN 3',    s:'right leg', a:'canR'},
   {id:'estop',x:575, y:274, w:120,h:120,t:'Emergency Stop',s:'relay control', emergency:1, a:'ctl'},
+];
+// Dashed frames drawn around a set of BOXES; the frame follows them when dragged.
+const GROUPS = [
+  // pad is deliberately small: the Raspberry Pi box sits only 18 px above the LED
+  {id:'optional', members:['led','orin19v','orin'], lbl:'optional', pad:11},
 ];
 // endpoint shorthands: connector / motor / box / free point
 const C=(r,s)=>({c:r,s}), M=(r,s)=>({m:r,s}), B=(r,s)=>({b:r,s}), P=p=>({p});
@@ -301,7 +309,10 @@ const txt=(s,x,y,cls,ex={},p)=>{const t=el('text',Object.assign({x,y,class:cls},
   t.textContent=s; return t;};
 
 const defs=el('defs',{},svg);
-const gBody=el('g',{},svg), gWire=el('g',{},svg), gBreak=el('g',{},svg),
+// gGroup sits ABOVE the boxes (a neighbouring box such as the Pi would otherwise
+// hide the frame's edge and its label) but below the wires, which stay on top.
+const gBody=el('g',{},svg), gGroup=el('g',{},svg),
+      gWire=el('g',{},svg), gBreak=el('g',{},svg),
       gOver=el('g',{},svg), gConn=el('g',{},svg), gTop=el('g',{},svg),
       gWireLbl=el('g',{},svg), gBoardTitle=el('g',{},svg),
       gHit=el('g',{},svg), gHandle=el('g',{},svg);
@@ -402,6 +413,27 @@ function drawBoards(){
       txt(b.t,b.w/2,b.h/2-2,'ml',{'text-anchor':'middle','font-size':15},g);
       txt(b.s,b.w/2,b.h/2+17,'ms',{'text-anchor':'middle'},g);
     }
+  });
+  drawGroups();
+}
+
+/* ---- dashed frames grouping a few boxes together (e.g. "optional") ------- */
+function drawGroups(){
+  gGroup.textContent='';
+  GROUPS.forEach(gr=>{
+    const bs=gr.members.map(BOX).filter(Boolean);
+    if(!bs.length) return;
+    const p=gr.pad||16;
+    const x1=Math.min(...bs.map(b=>b.x))-p,     y1=Math.min(...bs.map(b=>b.y))-p;
+    const x2=Math.max(...bs.map(b=>b.x+b.w))+p, y2=Math.max(...bs.map(b=>b.y+b.h))+p;
+    const g=el('g',{'data-group':gr.id},gGroup);
+    el('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,rx:14,fill:'none',
+               stroke:'var(--muted)','stroke-width':2.5,'stroke-dasharray':'11 8'},g);
+    // the label sits on the bottom edge, on a patch of background so the dashes
+    // do not run through the text
+    const tw=gr.lbl.length*7.4+16;
+    el('rect',{x:x1+16,y:y2-11,width:tw,height:22,rx:6,fill:'var(--bg)'},g);
+    txt(gr.lbl,x1+16+tw/2,y2+4,'ms',{'text-anchor':'middle'},g);
   });
 }
 
@@ -943,6 +975,7 @@ addEventListener('pointermove',e=>{
     // move just this group + redraw wires; labels catch up on release
     const g=gBody.querySelector('.comp[data-id="'+cDrag.id+'"]');
     if(g) g.setAttribute('transform','translate('+nx+','+ny+')');
+    if(cDrag.kind==='box') drawGroups();   // keep the dashed frames on the boxes
     if(cDrag.kind==='board'){
       const tg=gBoardTitle.querySelector('[data-board-title="'+cDrag.id+'"]');
       if(tg) tg.setAttribute('transform','translate('+nx+','+ny+')');

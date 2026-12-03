@@ -384,9 +384,9 @@
 			(pintype "passive")
 			(uuid "a138d154-6220-41ad-9f17-b98f5e095256")
 		)
-		(model "${KICAD8_3DMODEL_DIR}/Connector_AMASS.3dshapes/AMASS_XT30UPB-F_1x02_P5.0mm_Vertical.wrl"
+		(model "${KIPRJMOD}/../3dmodels/AMASS_XT30UPB-F_1x02_P5.0mm_Vertical.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 2.5 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -811,9 +811,9 @@
 			(pintype "passive")
 			(uuid "b608b61d-9106-4b94-9d91-6bfb3d80fbe0")
 		)
-		(model "${KICAD8_3DMODEL_DIR}/Connector_AMASS.3dshapes/AMASS_XT30UPB-M_1x02_P5.0mm_Vertical.wrl"
+		(model "${KIPRJMOD}/../3dmodels/AMASS_XT30UPB-M_1x02_P5.0mm_Vertical.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 2.5 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -1445,6 +1445,17 @@
 			(pintype "passive")
 			(thermal_bridge_angle 90)
 			(uuid "239d5df3-83a8-44f4-8327-501a67ce8d83")
+		)
+		(model "${KIPRJMOD}/../3dmodels/CONN-TH_4P-XT30PW-M.step"
+			(offset
+				(xyz -0.172 -3.85 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
 		)
 	)
 	(footprint "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical"
@@ -3163,6 +3174,17 @@
 			(pintype "passive")
 			(thermal_bridge_angle 90)
 			(uuid "2e916cc0-a37c-4993-b3ad-8a1aebc3f60a")
+		)
+		(model "${KIPRJMOD}/../3dmodels/CONN-TH_4P-XT30PW-M.step"
+			(offset
+				(xyz -0.172 -3.85 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
 		)
 	)
 	(gr_line

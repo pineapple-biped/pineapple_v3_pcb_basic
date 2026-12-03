@@ -469,7 +469,7 @@
       "plot": "../Gerbers/pineapple_v3_arm/",
       "pos_files": "",
       "specctra_dsn": "",
-      "step": "",
+      "step": "pineapple_v3_arm.step",
       "svg": "",
       "vrml": ""
     },

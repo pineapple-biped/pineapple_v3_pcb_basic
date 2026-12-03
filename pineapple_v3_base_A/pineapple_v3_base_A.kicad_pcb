@@ -1396,9 +1396,9 @@
 			(pintype "passive")
 			(uuid "b19cf271-2f9c-41b4-b37e-dd33fd814515")
 		)
-		(model "${KICAD8_3DMODEL_DIR}/Connector_AMASS.3dshapes/AMASS_XT30UPB-F_1x02_P5.0mm_Vertical.wrl"
+		(model "${KIPRJMOD}/../3dmodels/AMASS_XT30UPB-F_1x02_P5.0mm_Vertical.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 2.5 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
