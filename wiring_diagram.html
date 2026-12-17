@@ -24,22 +24,24 @@
   .legend{display:flex;flex:1 1 560px;flex-wrap:wrap;gap:8px 13px;
     align-items:center;justify-content:flex-end;min-width:0}
   .toolbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));
-    transform:translateX(-50%);z-index:30;display:flex;flex-wrap:nowrap;gap:6px;
+    transform:translateX(-50%);z-index:30;display:flex;flex-wrap:nowrap;gap:2px;
     align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 24px);
-    margin:0;padding:8px;overflow-x:auto;scrollbar-width:none;
+    margin:0;padding:5px;overflow-x:auto;scrollbar-width:none;
     background:color-mix(in srgb,var(--panel) 92%,transparent);
-    border:1px solid var(--line);border-radius:13px;
+    border:1px solid var(--line);border-radius:7px;
     box-shadow:0 8px 28px #0004;backdrop-filter:blur(10px)}
   .toolbar::-webkit-scrollbar{display:none}
   .toolbar button,.toolbar .sep{flex:0 0 auto}
   .lg{display:flex;gap:6px;align-items:center;font-size:12.5px;white-space:nowrap}
   .sw{width:26px;border-top:4px solid;border-radius:2px}
   button{display:inline-flex;align-items:center;justify-content:center;
-    width:32px;height:30px;padding:0;border:1px solid var(--line);
-    background:var(--panel);color:var(--ink);border-radius:7px;cursor:pointer}
-  button:hover{border-color:var(--muted);background:color-mix(in srgb,var(--ink) 7%,var(--panel))}
-  button svg{width:17px;height:17px;fill:none;stroke:currentColor;
-    stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    width:34px;height:34px;padding:0;border:1px solid transparent;
+    background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+  button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+  button:focus-visible{outline:2px solid var(--canA);outline-offset:-2px}
+  button svg{width:21px;height:21px;fill:none;stroke:currentColor;
+    stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  @media(max-width:350px){.toolbar button{width:29px}}
   #stage{flex:1 1 auto;min-height:0;width:100%;overflow:auto;cursor:grab;padding-bottom:68px;
     display:flex;align-items:safe center;justify-content:safe center}
   #stage.drag{cursor:grabbing}
@@ -49,7 +51,7 @@
     border-radius:3px}
   button.on,button.on:hover{border-color:var(--canA);color:var(--canA);
     background:color-mix(in srgb,var(--canA) 16%,transparent)}
-  .sep{width:1px;height:22px;background:var(--line)}
+  .sep{width:1px;margin:0 3px;height:22px;background:var(--line)}
   @media (max-width:720px){
     .legend{flex-basis:100%;justify-content:flex-start}
     .toolbar{justify-content:flex-start}
@@ -92,6 +94,7 @@
   <h1>Pineapple V3 Basic — Full Wiring Diagram</h1>
   <div class="legend">
     <span class="lg"><span class="sw" style="border-color:var(--pwr)"></span>24 V power</span>
+    <span class="lg"><span class="sw" style="border-color:#0891b2"></span>Ethernet</span>
     <span class="lg"><span class="sw" style="border-color:var(--pwrAlways)"></span>Always-on 24 V</span>
     <span class="lg"><span class="sw" style="border-color:var(--pwr19)"></span>19 V power</span>
     <span class="lg"><span class="sw" style="border-color:var(--pwr5)"></span>5 V power</span>
@@ -101,22 +104,25 @@
     <span class="lg"><span class="sw" style="border-color:var(--muted)"></span>Relay control</span>
     <span class="lg"><span class="sw" style="border-color:var(--pwr);border-top-style:dashed"></span>XT30(2+2) power + CAN</span>
   </div>
-  <div class="toolbar">
-    <button id="wedit" aria-label="Edit" title="Edit — drag components to move them; component centers snap into alignment; drag a square end-grip onto any connection point to re-attach a cable; drag a round bend to re-route; click a cable to add a bend; Alt-click a bend to delete; hold Alt to disable snapping">
-      <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 7.5l3 3"/></svg></button>
-    <button id="wexport" aria-label="Download PDF" title="Download as PDF — opens the print dialog; choose “Save as PDF” as the destination">
-      <svg viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 16h10v5H7z"/></svg></button>
-    <button id="wreset" aria-label="Reset" title="Reset — restore the saved default layout and wiring">
-      <svg viewBox="0 0 24 24"><path d="M3 11a8.5 8.5 0 1 1 2.5 6"/><path d="M3 20v-5h5"/></svg></button>
-    <span class="sep"></span>
+  <div class="toolbar" role="group" aria-label="Wiring diagram tools">
+    <button id="zfit" aria-label="Fit width" title="Home — fit to width">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 11 12 1l4 3.6V3h3v4.4l4 3.6-1.9 2L12 5 2.9 13ZM5 12l7-6 7 6v9h-5v-7h-4v7H5Z"/></svg></button>
+    <button id="zpan" aria-label="Pan" title="Pan — drag to move the view">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></button>
     <button id="zbox" aria-label="Box zoom" title="Box zoom — drag a rectangle to zoom into it (or hold Shift and drag)">
-      <svg viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4" stroke-dasharray="0"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9.5" cy="9.5" r="7.3"/><path d="m15 15 6 6" stroke-width="3.5"/><rect x="6" y="7" width="7" height="5" stroke-width="1.4" stroke-dasharray="2 2"/></svg></button>
     <button id="zin" aria-label="Zoom in" title="Zoom in">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M16 16l4.5 4.5"/></svg></button>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" stroke-width="2.6"/></svg></button>
     <button id="zout" aria-label="Zoom out" title="Zoom out">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8.5 11h5M16 16l4.5 4.5"/></svg></button>
-    <button id="zfit" aria-label="Fit width" title="Fit to width">
-      <svg viewBox="0 0 24 24"><path d="M3 5v14M21 5v14"/><path d="M7 12h10"/><path d="M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></button>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16" stroke-width="2.6"/></svg></button>
+    <span class="sep"></span>
+    <button id="wedit" aria-label="Edit" title="Edit — drag components to move them; component centers snap into alignment; drag a square end-grip onto any connection point to re-attach a cable; drag a round bend to re-route; click a cable to add a bend; Alt-click a bend to delete; hold Alt to disable snapping">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20Z M14 6l4 4M4 16l4 4"/><path d="M13 21h8"/></svg></button>
+    <button id="wreset" aria-label="Reset" title="Reset — restore the saved default layout and wiring">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" stroke-width="2.4"/></svg></button>
+    <span class="sep"></span>
+    <button id="wexport" aria-label="Download PDF" title="Download as PDF — opens the print dialog; choose “Save as PDF” as the destination">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3Z"/><path d="M7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></button>
   </div>
 </header>
 <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -135,7 +141,7 @@ const BOARDS = {
   base: {
     ox:825, oy:780, x0:121.5, y0:63.5, wmm:49, hmm:28,
     img:'IMG/pineapple_v3_base.png', bb:[494,354,1569,897,2557,1606],
-    title:'base', canKey:'canA',
+    title:'PCB_pineapple_base', canKey:'canA',
     conn:[
       {id:'L_hip', ref:'J4', lbl:'L-hip',     n:'comboL', x:134.400,y:74.800,w:6.20, h:16.50,side:'up'},
       {id:'mpwr',  ref:'J1', lbl:'motor-pwr', n:'pwr',    x:142.395,y:73.400,w:9.20, h:16.50,side:'up'},
@@ -156,12 +162,12 @@ const BOARDS = {
   baseA: {
     ox:240, oy:480, x0:69.5, y0:25.5, wmm:34.5, hmm:27.5,
     img:'IMG/pineapple_v3_base_A.png', bb:[490,174,1577,1258,2557,1606],
-    title:'base_A', canKey:'canA', noFrame:1,
+    title:'PCB_pineapple_base_A', canKey:'canA', noFrame:1,
     conn:[
       {id:'p1',  ref:'J5', lbl:'24VDC',  n:'pwrAlways', x:79.866,y:31.516,w:6.75,h:8.40, side:'up'},
       {id:'p2',  ref:'J3', lbl:'24VDC',  n:'pwrAlways', x:86.795,y:31.520,w:6.75,h:8.40, side:'up'},
       {id:'p3',  ref:'J4', lbl:'24VDC',  n:'pwrAlways', x:93.709,y:31.560,w:6.75,h:8.40, side:'up'},
-      {id:'p4',  ref:'J6', n:'pwrAlways', x:94.996,y:40.303,w:6.75,h:8.40, side:'right'},
+      {id:'p4',  ref:'J6', lbl:'J6 · n/c', n:'pwrAlways', x:94.996,y:40.303,w:6.75,h:8.40, side:'right'},
       {id:'orin',ref:'J2', lbl:'orin',   n:'pwrAlways', x:78.994,y:41.743,w:6.20,h:11.20,side:'left'},
       {id:'batt',ref:'J1', lbl:'batt-in',n:'pwrAlways', x:86.868,y:44.367,w:9.20,h:16.50,side:'down'},
     ]
@@ -169,7 +175,7 @@ const BOARDS = {
   thighL: {
     ox:620, oy:1400, x0:102, y0:45, wmm:32.5, hmm:41, canKey:'canL',
     img:'IMG/pineapple_v3_thigh.png', bb:[655,16,1247,1574,2557,1606],
-    title:'thigh — LEFT',
+    title:'PCB_pineapple_thigh — LEFT',
     conn:[
       {id:'sig_in', ref:'J3',lbl:'sig-in', n:'can',  x:106.750,y:55.625,w:6.60, h:6.96, side:'left'},
       {id:'thigh',  ref:'J8',lbl:'thigh',  n:'combo',x:118.250,y:52.514,w:15.86,h:13.05,side:'up'},
@@ -183,7 +189,7 @@ const BOARDS = {
   },
   armA: {
     ox:1400, oy:300, x0:99, y0:32.5, wmm:18, hmm:39.25, canKey:'canA',
-    title:'arm  #1',
+    title:'PCB_pineapple_arm  #1',
     img:'IMG/pineapple_v3_arm.png', bb:[918,16,721,1574,2557,1606],
     conn:[
       {id:'P1',ref:'J1',lbl:'P1',n:'combo',x:107.9,y:42.5,w:16.50,h:6.20,side:'up'},
@@ -194,7 +200,7 @@ const BOARDS = {
   },
   armB: {
     ox:1700, oy:300, x0:99, y0:32.5, wmm:18, hmm:39.25, canKey:'canA',
-    title:'arm  #2',
+    title:'PCB_pineapple_arm  #2',
     img:'IMG/pineapple_v3_arm.png', bb:[918,16,721,1574,2557,1606],
     conn:[
       {id:'P1',ref:'J1',lbl:'P1',      n:'combo',x:107.9,y:42.5,w:16.50,h:6.20,side:'up'},
@@ -205,7 +211,7 @@ const BOARDS = {
   },
 };
 BOARDS.thighR = Object.assign({}, BOARDS.thighL,
-  {ox:1420, oy:1400, canKey:'canR', title:'thigh — RIGHT'});
+  {ox:1420, oy:1400, canKey:'canR', title:'PCB_pineapple_thigh — RIGHT'});
 
 /* =========================== 2. Non-PCB items ============================= */
 const MOTORS = [
@@ -218,8 +224,8 @@ const MOTORS = [
   {id:'mRcalf',cx:1230,cy:1900,r:78,name:'Right calf',  model:'DM-J6248P-2EC',c:'XT30(2+2)'},
   {id:'mRwhl', cx:1700,cy:1960,r:68,name:'Right wheel', model:'DM-J6006-2EC', c:'XT30 + GH1.25'},
   {id:'mA1',   cx:1240,cy:700, r:60,name:'Arm motor 1', model:'DM-J4340P-2EC',c:'XT30(2+2)'},
-  {id:'mA2',   cx:1471,cy:180, r:60,name:'Arm motor 2', model:'DM-J4340-2EC', c:'XT30(2+2)'},
-  {id:'mA3',   cx:1240,cy:432, r:60,name:'Arm motor 3', model:'DM-J4340-2EC', c:'XT30(2+2)'},
+  {id:'mA2',   cx:1471,cy:180, r:60,name:'Arm motor 2', model:'DM-J4340P-2EC', c:'XT30(2+2)'},
+  {id:'mA3',   cx:1240,cy:432, r:60,name:'Arm motor 3', model:'DM-J4340P-2EC', c:'XT30(2+2)'},
   {id:'mA4',   cx:1771,cy:180, r:60,name:'Arm motor 4', model:'DM-J4310-2EC', c:'XT30(2+2)'},
   {id:'mA5',   cx:2000,cy:432, r:60,name:'Arm motor 5', model:'DM-J4310-2EC', c:'XT30(2+2)'},
   {id:'mA6',   cx:2000,cy:620, r:60,name:'Arm motor 6', model:'DM-J4310-2EC', c:'XT30(2+2)'},
@@ -240,6 +246,7 @@ const BOXES = [
   {id:'can2', x:990, y:1180,w:150,h:62, t:'USB-CAN 2',    s:'arm',       a:'canA'},
   {id:'can3', x:1160,y:1180,w:150,h:62, t:'USB-CAN 3',    s:'right leg', a:'canR'},
   {id:'estop',x:575, y:274, w:120,h:120,t:'Emergency Stop',s:'relay control', emergency:1, a:'ctl'},
+  {id:'router',x:-30,y:510,w:165,h:62,t:'Router',s:'5 V · 2 A · Micro USB',a:'ethernet'},
 ];
 // Dashed frames drawn around a set of BOXES; the frame follows them when dragged.
 const GROUPS = [
@@ -297,6 +304,8 @@ const W = [
   {k:'canL', from:C('base.L_in','down'),   to:B('can1','up'), lbl:'GH1.25'},
   {k:'canA', from:C('base.arm_in','down'), to:B('can2','up')},
   {k:'canR', from:C('base.R_in','down'),   to:B('can3','up')},
+  {k:'pwr5', from:B('rpi5v','down'), to:B('router','right'), lbl:'5 V'},
+  {k:'ethernet', from:B('rpi','left'), to:B('router','left'), wp:[[-160,441],[-160,541]], lbl:'Ethernet'},
 ];
 
 /* =============================== 4. Render ================================ */
@@ -317,7 +326,7 @@ const gBody=el('g',{},svg), gGroup=el('g',{},svg),
       gWireLbl=el('g',{},svg), gBoardTitle=el('g',{},svg),
       gHit=el('g',{},svg), gHandle=el('g',{},svg);
 const COL={pwr:'var(--pwr)',pwrAlways:'var(--pwrAlways)',pwr19:'var(--pwr19)',pwr5:'var(--pwr5)',canL:'var(--canL)',canR:'var(--canR)',canA:'var(--canA)',
-           ctl:'var(--muted)'};
+           ethernet:'#0891b2', ctl:'var(--muted)'};
 const RPAD=7;                       // padding around a footprint's ring
 const BOARD_R=22;                   // shared crop/frame radius for board artwork
 function net(n,b){
@@ -375,11 +384,19 @@ function drawBoards(){
                 preserveAspectRatio:'none'},g);
     if(!b.noFrame) el('rect',{x:0,y:0,width:w,height:h,rx:BOARD_R,fill:'none',
                               stroke:'#0e2418','stroke-width':2},g);
-    const tw=b.title.length*7.6+18;
+
     const tg=el('g',{transform:`translate(${b.ox},${b.oy})`,
                      'data-board-title':key,'pointer-events':'none'},gBoardTitle);
-    el('rect',{x:7,y:7,width:tw,height:22,rx:6,fill:'#000000aa'},tg);
-    txt(b.title,16,22,'bt',{},tg);
+    const badge=el('rect',{height:22,rx:6,fill:'#000000dd'},tg);
+    const label=txt(b.title,0,0,'bt',{'text-anchor':'middle'},tg);
+    const tw=label.getComputedTextLength()+18;
+    const tx=key==='baseA' ? 53 : key==='base' ? -100 : w/2;
+    const ty=key==='baseA' ? h+29 : key==='base' ? 44 : key.startsWith('arm') ? h+78 : 22;
+    badge.setAttribute('x',tx-tw/2);
+    badge.setAttribute('y',ty-15);
+    badge.setAttribute('width',tw);
+    label.setAttribute('x',tx);
+    label.setAttribute('y',ty);
     // connector rings live with the board so they travel with it
     b.conn.forEach(c=>{
       const lx=mm(c.x-b.x0), ly=mm(c.y-b.y0), {c:col}=net(c.n,b);
@@ -722,7 +739,7 @@ SAVED_LAYOUT={"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[14
 // Preserve layouts saved before the Orin's 24 V to 19 V converter existed.
 function addOrinConverterToState(s){
   // These layouts predate both the Orin converter and the restored relay/E-stop.
-  if(s?.wp?.length===W.length-2 && s?.ends?.length===W.length-2 && s?.boxes?.length===BOXES.length-2){
+  if(s?.wp?.length===W.length-4 && s?.ends?.length===W.length-4 && s?.boxes?.length===BOXES.length-3){
     const orin=s.boxes[9] || [40,600];
     s.wp.splice(5,1,[],[]);
     s.ends.splice(5,1,
@@ -757,8 +774,8 @@ SAVED_LAYOUT={"wp":[[],[],[],[[992.16,102]],[[540,280],[570,760],[378.9,760]],[]
 // Restore the motor relay and its separate emergency-stop control while keeping
 // every other component at the user's current saved position.
 function upgradeMotorRelayState(s){
-  if(s?.wp?.length!==W.length-1 || s?.ends?.length!==W.length-1 ||
-     s?.boxes?.length!==BOXES.length-1 || s.ends?.[2]?.[1]?.b!=='mpsw') return s;
+  if(s?.wp?.length!==W.length-3 || s?.ends?.length!==W.length-3 ||
+     s?.boxes?.length!==BOXES.length-2 || s.ends?.[2]?.[1]?.b!=='mpsw') return s;
 
   const battery=s.boxes[0] || [-30,60];
   const bx=battery[0], by=battery[1];
@@ -793,6 +810,32 @@ function upgradeMotorRelayState(s){
 SAVED_LAYOUT=upgradeMotorRelayState(SAVED_LAYOUT);/*CURRENT_DEFAULT_V6*/
 SAVED_LAYOUT={"wp":[[],[],[[550,220],[550,640],[530,760],[378.9,760]],[[320,30]],[[992.16,206]],[],[],[],[[322.9,441]],[],[],[[378.4,361]],[[433.7,281]],[[928.2,750],[810,750]],[[1109,750],[1420,750]],[[1056.2,700]],[[1430,640]],[],[],[],[],[],[],[[340,877.6],[340,1538]],[[907.4,1100],[380,1100],[380,1485]],[[750,1260],[710,1230]],[[742,1788],[630,1800],[520,1800]],[[560,1590],[540,1860],[750,1890]],[[1000,1592],[1000,1820]],[[1360,878.4],[1360,1538]],[[1260,1050],[1300,1290],[1300,1410]],[[1600,1370],[1920,1370]],[[1542,1788],[1330,1790]],[[1360,1590],[1360,1870],[1560,1890]],[[1800,1592],[1810,1870]],[[920,1150]],[],[[1130,1140]]],"ends":[[{"b":"batt","s":"right"},{"b":"ysp","s":"left"}],[{"b":"ysp","s":"right"},{"b":"sw","s":"left"}],[{"b":"sw","s":"right"},{"c":"baseA.batt","s":"down"}],[{"b":"ysp","s":"up"},{"b":"relay","s":"left"}],[{"b":"relay","s":"right"},{"c":"base.mpwr","s":"up"}],[{"b":"relay","s":"down"},{"b":"estop","s":"up"}],[{"c":"baseA.orin","s":"left"},{"b":"orin19v","s":"right"}],[{"b":"orin19v","s":"down"},{"b":"orin","s":"up"}],[{"c":"baseA.p1","s":"up"},{"b":"rpi5v","s":"right"}],[{"b":"rpi5v","s":"left"},{"b":"rpi","s":"right"}],[{"b":"rpi5v","s":"down"},{"b":"led","s":"right"}],[{"c":"baseA.p2","s":"up"},{"b":"fan2","s":"right"}],[{"c":"baseA.p3","s":"up"},{"b":"fan1","s":"right"}],[{"c":"base.L_hip","s":"up"},{"m":"mLhip","s":"down"}],[{"c":"base.R_hip","s":"up"},{"m":"mRhip","s":"up"}],[{"c":"base.arm","s":"up"},{"m":"mA1","s":"left"}],[{"m":"mA1","s":"right"},{"c":"armA.P4","s":"down"}],[{"c":"armA.P1","s":"up"},{"m":"mA2","s":"down"}],[{"c":"armA.P2","s":"left"},{"m":"mA3","s":"right"}],[{"c":"armA.P3","s":"right"},{"c":"armB.P3","s":"left"}],[{"c":"armB.P1","s":"up"},{"m":"mA4","s":"down"}],[{"c":"armB.P2","s":"right"},{"m":"mA5","s":"left"}],[{"m":"mA5","s":"down"},{"m":"mA6","s":"up"}],[{"c":"base.L_leg","s":"left"},{"c":"thighL.pwr_in","s":"left"}],[{"c":"base.L_out","s":"down"},{"c":"thighL.sig_in","s":"left"}],[{"c":"thighL.thigh","s":"up"},{"m":"mLthg","s":"right"}],[{"c":"thighL.calf","s":"down"},{"m":"mLcalf","s":"right"}],[{"c":"thighL.pwr_out","s":"left"},{"m":"mLwhl","s":"left"}],[{"c":"thighL.sig_out","s":"right"},{"m":"mLwhl","s":"right"}],[{"c":"base.R_leg","s":"right"},{"c":"thighR.pwr_in","s":"left"}],[{"c":"base.R_out","s":"down"},{"c":"thighR.sig_in","s":"left"}],[{"c":"thighR.thigh","s":"up"},{"m":"mRthg","s":"down"}],[{"c":"thighR.calf","s":"down"},{"m":"mRcalf","s":"right"}],[{"c":"thighR.pwr_out","s":"left"},{"m":"mRwhl","s":"left"}],[{"c":"thighR.sig_out","s":"right"},{"m":"mRwhl","s":"right"}],[{"c":"base.L_in","s":"down"},{"b":"can1","s":"up"}],[{"c":"base.arm_in","s":"down"},{"b":"can2","s":"up"}],[{"c":"base.R_in","s":"down"},{"b":"can3","s":"up"}]],"boards":[[825,780],[240,480],[620,1400],[1400,300],[1700,300],[1420,1400]],"motors":[[770,570],[1720,940],[500,1230],[390,1800],[890,1890],[1960,1200],[1200,1790],[1700,1890],[1260,640],[1471,180],[1230,292],[1771,180],[2000,432],[2000,620]],"boxes":[[-30,60],[370,72],[210,76],[600,-10],[-30,250],[-30,330],[155,410],[-30,410],[-30,490],[-5,578.944],[-30,692.944],[820,1260],[970,1170],[1100,1260],[615,124]]};/*CURRENT_DEFAULT_V7*/
 
+// Append the router circuit to pre-router layouts, preserving edited positions.
+function addRouter(s){
+  // Remove the separate router supply from the earlier preview.
+  if(s?.ends?.at(-3)?.[1]?.b==='router5v'){
+    s.boxes.splice(-2);
+    s.wp.splice(-3);
+    s.ends.splice(-3);
+  }
+  if(s?.boxes?.length===BOXES.length-1 && s.wp?.length===W.length-2 && s.ends?.length===W.length-2){
+    const [x,y]=s.boxes[7]; // Raspberry Pi
+    s.boxes.push([x,y+100]);
+    for(const i of [8,9,10]) s.boxes[i][1]+=120;
+    const orinWire=s.ends.findIndex(([a])=>a.c==='baseA.orin');
+    if(orinWire>=0 && !s.wp[orinWire].length){
+      const [bx,by]=s.boards[1];
+      s.wp[orinWire]=[[bx-10,by+190],[bx-60,s.boxes[9][1]+31]];
+    }
+    for(const w of W.slice(-2)){
+      s.wp.push(w.wp||[]);
+      s.ends.push([w.from,w.to]);
+    }
+  }
+  return s;
+}
+addRouter(SAVED_LAYOUT);
+
 const snapshot=()=>({
   wp:W.map(w=>w.wp||[]), ends:W.map(w=>[w.from,w.to]),
   boards:Object.keys(BOARDS).map(k=>[BOARDS[k].ox,BOARDS[k].oy]),
@@ -818,6 +861,7 @@ function loadState(){
   try{
     const s=upgradeMotorRelayState(addOrinConverterToState(JSON.parse(localStorage.getItem(KEY)||'null')));
     if(s){
+      addRouter(s);
       // Align the converter with Orin once in whichever direction the user arranged them.
       const alignKey=KEY+'_orin_pair_aligned_v2';
       if(localStorage.getItem(alignKey)!=='1'){
@@ -1003,7 +1047,8 @@ svg.addEventListener('contextmenu',e=>{ if(editMode&&e.target.classList.contains
 
 wedit.onclick=()=>{
   editMode=!editMode;
-  wedit.classList.toggle('on',editMode);
+  boxMode=false;
+  setMode();
   svg.classList.toggle('editing',editMode);
   drawHandles();
 };
@@ -1050,9 +1095,23 @@ zfit.onclick=()=>{z=clamp(stage.clientWidth/VW);apply();
                   stage.scrollLeft=0;stage.scrollTop=0;};
 
 let boxMode=false;
-const setMode=()=>{ zbox.classList.toggle('on',boxMode);
-                    stage.classList.toggle('box',boxMode); };
-zbox.onclick=()=>{boxMode=!boxMode;setMode();};
+const setMode=()=>{
+  for(const [button,active] of [[zpan,!editMode&&!boxMode],[wedit,editMode],[zbox,boxMode]]){
+    button.classList.toggle('on',active);
+    button.setAttribute('aria-pressed',String(active));
+  }
+  stage.classList.toggle('box',boxMode);
+};
+zpan.onclick=()=>{
+  if(editMode) wedit.click();
+  boxMode=false;
+  setMode();
+};
+zbox.onclick=()=>{
+  if(editMode) wedit.click();
+  boxMode=!boxMode;
+  setMode();
+};
 setMode();
 
 // viewBox coords of a client point
