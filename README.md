@@ -124,7 +124,7 @@ Mating (cable-side) connectors for the board-mounted headers above, bought separ
 |:---|:---:|:---:|
 | Amass XT60 M/F pairs | 2 | [Buy](https://a.co/d/0iJIH60y) |
 | Amass XT30U M/F pairs | 4 | [Buy](https://a.co/d/03DfScdx) |
-| Amass XT30(2+2) Female | 40 | [Buy](https://a.co/d/04AaJYJ6) |
+| Amass XT30(2+2) Female | 28 (legs 12, arm 16) | [Buy](https://a.co/d/04AaJYJ6) |
 
 **JST XH2.5 connector**
 
@@ -157,5 +157,5 @@ Mating (cable-side) connectors for the board-mounted headers above, bought separ
 |:---|:---:|:---|:---:|
 | KWONONG LED Latching Push Button Switch, 16mm, White, IP67, 5–24V 20A 1NO, with wire socket plug | 1 | Panel-mount illuminated button | [Buy](https://a.co/d/07mCCft6) |
 | 16mm Latching Emergency Stop Push Button, Mushroom Head, Stainless Steel Red, SPDT 1NO 1NC, with wired socket | 1 | E-stop switch | [Buy](https://a.co/d/010Uzxba) |
-| HiLetgo 1-Channel 5V 30A Relay Module, Optocoupler Isolation, High/Low Trigger | 1 | 2-pack per listing | [Buy](https://a.co/d/0j52deIn) |
+| HiLetgo 1-Channel 24V 30A Relay Module, Optocoupler Isolation, High/Low Trigger | 1 | 2-pack per listing | [Buy](https://www.amazon.com/dp/B0CFY5CB2V?th=1) |
 | chenyang USB-C DIY Connector, USB 3.1 Type C 24-Pin Male Plug, Solder Adapter with PCB Board | 1 | 10-pack per listing | [Buy](https://a.co/d/0d8Ahj8i) |
